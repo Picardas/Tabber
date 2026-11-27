@@ -1,0 +1,23 @@
+// Identity and signing for every target, in Debug and Release (attached at project level).
+//
+// The bundle ID and display name: each target derives its own from these (TabberGuard,
+// TabberCalendarIcon and Tabber Settings append to the bundle ID). Debug has its own, so a Debug
+// and a Release copy keep separate preferences and permission grants.
+TABBER_BUNDLE_ID = com.picardas.Tabber
+TABBER_BUNDLE_ID[config=Debug] = com.picardas.Tabber.debug
+TABBER_DISPLAY_NAME = Tabber
+TABBER_DISPLAY_NAME[config=Debug] = Tabber Debug
+
+// Signing is ad hoc by default, so a fresh clone builds and runs as it is. To sign with a team
+// (Apple Development, or Developer ID for distribution), put the settings in Config/Local.xcconfig,
+// which git ignores, for example:
+//
+//   CODE_SIGN_STYLE = Manual
+//   CODE_SIGN_IDENTITY = Apple Development
+//   DEVELOPMENT_TEAM = <team ID>
+
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

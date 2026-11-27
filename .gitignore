@@ -1,0 +1,14 @@
+.DS_Store
+
+# SwiftPM harness and Xcode build artifacts
+.build/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Local signing configuration (see Config/Tabber.xcconfig)
+Config/Local.xcconfig
+
+# Editor / agent local files
+.claude/

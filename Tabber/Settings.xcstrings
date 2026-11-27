@@ -1,0 +1,382 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Accessibility access is off, so window titles, restoring minimized windows, global scrolling, and the W key don’t work." : {
+      "comment" : "Warning in Settings after Tabber asked for Accessibility access and doesn't have it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility access is off, so window titles, restoring minimized windows, global scrolling, and the W key don’t work."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility access is off, so window titles, restoring minimised windows, global scrolling, and the W key don’t work."
+          }
+        }
+      }
+    },
+    "Accessibility access isn’t working, often after an update. Remove Tabber from the list, add it again, and reopen Tabber." : {
+      "comment" : "Warning in Settings when Tabber is allowed Accessibility access but macOS refuses its calls, usually because the grant belongs to an earlier build. \"The list\" is the one the Open Settings… button beside it opens.",
+      "extractionState" : "manual"
+    },
+    "Allow Access…" : {
+      "comment" : "Button: asks macOS for Accessibility access.",
+      "extractionState" : "manual"
+    },
+    "Allow Tabber in Login Items to open it at login." : {
+      "comment" : "Shown when opening at login waits for the user's approval in System Settings.",
+      "extractionState" : "manual"
+    },
+    "Always" : {
+      "comment" : "Restore windows option.",
+      "extractionState" : "manual"
+    },
+    "Another app or macOS is using ⌘⇥." : {
+      "comment" : "Warning in Settings: ⌘⇥ is registered by something else.",
+      "extractionState" : "manual"
+    },
+    "Apps" : {
+      "comment" : "Switch between option: one item per app.",
+      "extractionState" : "manual"
+    },
+    "Apps on all desktops" : {
+      "comment" : "Toggle under Show: list apps whose windows are on other desktops.",
+      "extractionState" : "manual"
+    },
+    "Choosing a minimized window always brings it back." : {
+      "comment" : "Footer under Restore windows in Windows mode, where the picker is grayed out: a chosen window always comes back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choosing a minimized window always brings it back."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choosing a minimised window always brings it back."
+          }
+        }
+      }
+    },
+    "Close" : {
+      "comment" : "Window menu item: closes Settings (⌘W).",
+      "extractionState" : "manual"
+    },
+    "Cycle backward" : {
+      "comment" : "Row label in Settings: shortcut to step backward while the switcher is open.",
+      "extractionState" : "manual"
+    },
+    "Cycle backward shortcut" : {
+      "comment" : "VoiceOver label for the Cycle backward shortcut button.",
+      "extractionState" : "manual"
+    },
+    "Full-screen apps" : {
+      "comment" : "Toggle under Show: list apps in full screen.",
+      "extractionState" : "manual"
+    },
+    "Full-screen apps follow Apps on all desktops on this Mac." : {
+      "comment" : "Footer under Show, when the Full-screen apps toggle is unavailable.",
+      "extractionState" : "manual"
+    },
+    "Hidden apps" : {
+      "comment" : "Toggle under Show: list hidden apps.",
+      "extractionState" : "manual"
+    },
+    "Hold ⌥ as you release ⌘ to bring back an app’s minimized window." : {
+      "comment" : "Footer under Restore windows, set to Only when ⌥ is held.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold ⌥ as you release ⌘ to bring back an app’s minimized window."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold ⌥ as you release ⌘ to bring back an app’s minimised window."
+          }
+        }
+      }
+    },
+    "Icons" : {
+      "comment" : "Windows layout option: horizontal row of icons.",
+      "extractionState" : "manual"
+    },
+    "Include windowless apps" : {
+      "comment" : "Toggle under Show: list apps that have no window open at all. Checked by default, as macOS's switcher lists them.",
+      "extractionState" : "manual"
+    },
+    "Include ⌘ in the shortcut." : {
+      "comment" : "Validation message under Cycle backward when a recorded key lacks Command.",
+      "extractionState" : "manual"
+    },
+    "Key %lld" : {
+      "comment" : "Fallback keycap label when a virtual key code has no layout character; the argument is the key code.",
+      "extractionState" : "manual"
+    },
+    "List" : {
+      "comment" : "Windows layout option: vertical list with window titles.",
+      "extractionState" : "manual"
+    },
+    "Move Tabber to the Applications folder to open it at login." : {
+      "comment" : "Shown under Open at login when Tabber isn't in an Applications folder.",
+      "extractionState" : "manual"
+    },
+    "Minimized windows" : {
+      "comment" : "Toggle under Show: list apps whose windows are all minimized.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimized windows"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimised windows"
+          }
+        }
+      }
+    },
+    "None" : {
+      "comment" : "Shown in the Cycle backward shortcut button when no extra backward shortcut is set.",
+      "extractionState" : "manual"
+    },
+    "Only ⌘⇧⇥ steps backward while the switcher is open." : {
+      "comment" : "Footer under Cycle backward when no extra shortcut is set.",
+      "extractionState" : "manual"
+    },
+    "Only when ⌥ is held" : {
+      "comment" : "Restore windows option: only while the Option key is held.",
+      "extractionState" : "manual"
+    },
+    "Open Login Items" : {
+      "comment" : "Button: opens System Settings' Login Items.",
+      "extractionState" : "manual"
+    },
+    "Open Settings…" : {
+      "comment" : "Button: opens System Settings' Accessibility list.",
+      "extractionState" : "manual"
+    },
+    "Open Tabber again to show these settings." : {
+      "comment" : "Footer under Quit Tabber: Tabber has no Dock icon, and its menu bar icon is optional.",
+      "extractionState" : "manual"
+    },
+    "Open at login" : {
+      "comment" : "Toggle: open Tabber when you log in.",
+      "extractionState" : "manual"
+    },
+    "Pause switching" : {
+      "comment" : "Toggle: pause Tabber and return ⌘⇥ to macOS.",
+      "extractionState" : "manual"
+    },
+    "Press a key combination with ⌘, or Delete to clear" : {
+      "comment" : "VoiceOver hint for the Cycle backward shortcut button while recording.",
+      "extractionState" : "manual"
+    },
+    "Press this shortcut while the switcher is open to step backward, in addition to ⌘⇧⇥." : {
+      "comment" : "Footer under Cycle backward when a shortcut is set.",
+      "extractionState" : "manual"
+    },
+    "Quit Tabber" : {
+      "comment" : "Button in Settings: quits Tabber, and Settings with it.",
+      "extractionState" : "manual"
+    },
+    "Quit Tabber Settings" : {
+      "comment" : "Menu item for ⌘Q while Settings is open: closes Settings; Tabber keeps running.",
+      "extractionState" : "manual"
+    },
+    "Reset to default" : {
+      "comment" : "Tooltip and VoiceOver label: resets the backward-cycling shortcut to ⌘`.",
+      "extractionState" : "manual"
+    },
+    "Restore windows" : {
+      "comment" : "Picker: when switching to an app brings back its minimized window.",
+      "extractionState" : "manual"
+    },
+    "Show" : {
+      "comment" : "Settings section header: which apps the switcher lists.",
+      "extractionState" : "manual"
+    },
+    "Show menu bar icon" : {
+      "comment" : "Toggle: show Tabber's optional menu bar icon.",
+      "extractionState" : "manual"
+    },
+    "Space" : {
+      "comment" : "Key label for the Space key in a shortcut.",
+      "extractionState" : "manual"
+    },
+    "Still unavailable." : {
+      "comment" : "Shown and spoken after Try Again or Turn On didn't get ⌘⇥ for Tabber.",
+      "extractionState" : "manual"
+    },
+    "Switch between" : {
+      "comment" : "Picker: whether the switcher lists apps or windows.",
+      "extractionState" : "manual"
+    },
+    "Switching to an app whose windows are all minimized brings one back." : {
+      "comment" : "Footer under Restore windows, set to Always. If several are minimized, the app chooses which, as when it's clicked in the Dock.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switching to an app whose windows are all minimized brings one back."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switching to an app whose windows are all minimised brings one back."
+          }
+        }
+      }
+    },
+    "Tabber Settings" : {
+      "comment" : "The Settings window's title.",
+      "extractionState" : "manual"
+    },
+    "Tabber couldn’t start its crash protection, so ⌘⇥ uses the macOS app switcher for now." : {
+      "comment" : "Warning in Settings: Tabber's safeguard that gives ⌘⇥ back after a crash couldn't start or keep running, so Tabber left ⌘⇥ to macOS. Tabber retries by itself for about a minute after launch; Try Again retries now.",
+      "extractionState" : "manual"
+    },
+    "Tabber doesn’t support macOS %lld yet, so ⌘⇥ uses the macOS app switcher." : {
+      "comment" : "Warning in Settings; the argument is the macOS major version, e.g. 28.",
+      "extractionState" : "manual"
+    },
+    "Tabber is turned off, so ⌘⇥ uses the macOS app switcher." : {
+      "comment" : "Warning in Settings: Tabber's kill switch for taking ⌘⇥ is on.",
+      "extractionState" : "manual"
+    },
+    "Tabber is using ⌘⇥." : {
+      "comment" : "Spoken by VoiceOver when Tabber takes ⌘⇥ while Settings is open.",
+      "extractionState" : "manual"
+    },
+    "Tabber quit unexpectedly %lld times in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again." : {
+      "comment" : "Warning in Settings after several crashes in a row; the argument is how many.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tabber quit unexpectedly %lld time in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tabber quit unexpectedly %lld times in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tabber quit unexpectedly twice in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again." : {
+      "comment" : "Warning in Settings after two crashes in a row.",
+      "extractionState" : "manual"
+    },
+    "That shortcut is already used while the switcher is open." : {
+      "comment" : "Validation message under Cycle backward when a recorded shortcut conflicts with another switcher key.",
+      "extractionState" : "manual"
+    },
+    "Try Again" : {
+      "comment" : "Button: tries again to take ⌘⇥ for Tabber.",
+      "extractionState" : "manual"
+    },
+    "Turn On" : {
+      "comment" : "Button: lets Tabber take ⌘⇥ again after it was switched off.",
+      "extractionState" : "manual"
+    },
+    "Turn on Minimized windows to use this." : {
+      "comment" : "Footer under Restore windows while Minimized windows is off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Minimized windows to use this."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Minimised windows to use this."
+          }
+        }
+      }
+    },
+    "Type shortcut" : {
+      "comment" : "Shown in the Cycle backward shortcut button while listening for a new shortcut.",
+      "extractionState" : "manual"
+    },
+    "Warning: %@" : {
+      "comment" : "VoiceOver label for the warning about ⌘⇥; the argument is the warning's text.",
+      "extractionState" : "manual"
+    },
+    "Window" : {
+      "comment" : "The menu that holds Close (⌘W), active while Settings is open; Tabber shows no menu bar.",
+      "extractionState" : "manual"
+    },
+    "Window titles, restoring minimized windows, global scrolling, and the W key need Accessibility access." : {
+      "comment" : "Explains the Allow Access button, before Tabber has asked for Accessibility access.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window titles, restoring minimized windows, global scrolling, and the W key need Accessibility access."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window titles, restoring minimised windows, global scrolling, and the W key need Accessibility access."
+          }
+        }
+      }
+    },
+    "Windows" : {
+      "comment" : "Switch between option: one item per window.",
+      "extractionState" : "manual"
+    },
+    "Windows layout" : {
+      "comment" : "Picker: how Windows mode lays out items.",
+      "extractionState" : "manual"
+    },
+    "Without Accessibility access, Minimized windows and Apps on all desktops change together." : {
+      "comment" : "Footer under Show, when the Minimized windows and Apps on all desktops toggles are linked: Tabber can't tell the two apart without Accessibility access (or its private spaces reader).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without Accessibility access, Minimized windows and Apps on all desktops change together."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without Accessibility access, Minimised windows and Apps on all desktops change together."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

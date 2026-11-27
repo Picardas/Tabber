@@ -1,0 +1,100 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "display-p3:0.42000,0.45000,0.55000,1.00000",
+      "display-p3:0.16000,0.17000,0.24000,1.00000"
+    ],
+    "orientation" : {
+      "start" : {
+        "x" : 0.5,
+        "y" : 0
+      },
+      "stop" : {
+        "x" : 0.5,
+        "y" : 1
+      }
+    }
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : true,
+          "image-name" : "middle.svg",
+          "name" : "Selected app",
+          "fill" : {
+            "solid" : "display-p3:0.20000,0.52000,1.00000,1.00000"
+          }
+        },
+        {
+          "glass" : true,
+          "image-name" : "left.svg",
+          "name" : "Previous app",
+          "fill" : {
+            "solid" : "display-p3:1.00000,0.62000,0.18000,1.00000"
+          }
+        },
+        {
+          "glass" : true,
+          "image-name" : "right.svg",
+          "name" : "Next app",
+          "fill" : {
+            "solid" : "display-p3:0.25000,0.80000,0.45000,1.00000"
+          }
+        }
+      ],
+      "name" : "Apps",
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    },
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "selection.svg",
+          "name" : "Selection",
+          "opacity" : 0.35
+        }
+      ],
+      "name" : "Selection",
+      "shadow" : {
+        "kind" : "none",
+        "opacity" : 0
+      },
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    },
+    {
+      "layers" : [
+        {
+          "glass" : true,
+          "image-name" : "platter.svg",
+          "name" : "Switcher",
+          "opacity" : 0.6
+        }
+      ],
+      "name" : "Switcher",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [
+      "macOS"
+    ]
+  }
+}

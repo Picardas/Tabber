@@ -1,0 +1,295 @@
+import AppKit
+import Security
+import os
+
+/// Sets Tabber up at launch: one copy owns ⌘⇥, the crash guard decides whether it takes it,
+/// and quitting (normally or by signal) always gives ⌘⇥ back to the system switcher.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    nonisolated private static let log = Logger(category: "AppDelegate")
+    /// The switcher, made only by the copy that owns ⌘⇥.
+    private var switcher: SwitcherController?
+    /// SIGTERM, SIGINT and SIGHUP, turned into a normal quit.
+    private var signalSources: [DispatchSourceSignal] = []
+    /// Settings, the only window, in its own process; made with the switcher, whose ⌘⇥ status it shows.
+    private var settings: SettingsProcess?
+    /// Optional menu bar item, synced with `PrefKey.showMenuBarIcon` and paused state.
+    private var statusBar: StatusBarController?
+    /// Only the one running instance touches the system switcher and its saved state.
+    private var isOwner = false
+    /// Counts runs that didn't quit normally (safe mode).
+    private let launchGuard = LaunchGuard(store: UserDefaults.standard)
+    /// Tells the switcher to let go of caches when memory runs short; set up after launch.
+    private var memoryPressure: DispatchSourceMemoryPressure?
+    /// When to try again after TabberGuard didn't start.
+    private var unprotectedRetry = UnprotectedRetry()
+    /// The scheduled retry, canceled by Settings' button or quitting.
+    private var pendingRetry: Task<Void, Never>?
+    /// Quitting: no retry may start once this is set.
+    private var terminating = false
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+        // Unit tests run inside the app: no hot keys, no change to the system switcher.
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        #endif
+        // Before anything reads a preference.
+        Preferences.registerDefaults()
+        if let owner = otherOwningInstance() {
+            handOver(to: owner)
+            return
+        }
+        isOwner = true
+        // Quitting must go through applicationWillTerminate to restore the system switcher.
+        ProcessInfo.processInfo.disableSuddenTermination()
+        trapTerminationSignals()
+
+        // A saved state at launch means the last run crashed.
+        NativeSwitcher.restore()
+        // Two crashes (or force quits) in a few minutes: leave ⌘⇥ to the system switcher.
+        let launch = launchGuard.launch()
+        let switcher = SwitcherController()
+        self.switcher = switcher
+        settings = SettingsProcess(shortcut: switcher.shortcut)
+        switcher.shortcut.retry = { [weak self] in self?.retakeShortcut() }
+        switcher.shortcut.setPaused = { [weak self] in self?.setPaused($0) }
+        switcher.onOpenSettings = { [weak self] in self?.settings?.show() }
+        // Losing TabberGuard for good is treated like a start without it: retried, then said.
+        switcher.onGaveBack = { [weak self] in self?.started(.unprotected) }
+        // ⌘⇥ taken back by something else after Tabber had it: Settings says so, with Try Again.
+        switcher.onShortcutLost = { [weak self] _ in self?.openSettingsIfNeeded(firstLaunch: false) }
+        statusBar = StatusBarController(
+            shortcut: switcher.shortcut,
+            onOpenSettings: { [weak self] in self?.settings?.show() },
+            onSetPaused: { [weak self] in self?.setPaused($0) },
+            onQuit: { NSApp.terminate(nil) })
+        let defaults = UserDefaults.standard
+        let firstLaunch = !defaults.bool(forKey: PrefKey.hasLaunched)
+        defaults.set(true, forKey: PrefKey.hasLaunched)
+        // The status comes once TabberGuard is ready (or isn't); nothing here waits for it.
+        switcher.start(blocked: takeoverBlock(launch: launch)) { [weak self] status in
+            self?.firstStart(ended: status, firstLaunch: firstLaunch)
+        }
+        // Built here, at launch, never on the ⌘⇥ path.
+        CalendarIcon.prepareIfRunning()
+        watchMemoryPressure()
+    }
+
+    /// The launch's first start ended: at login ⌘⇥ may still be another app's, so that's tried once more.
+    private func firstStart(ended status: ShortcutStatus, firstLaunch: Bool) {
+        guard status == .takenElsewhere, !firstLaunch else {
+            started(status)
+            openSettingsIfNeeded(firstLaunch: firstLaunch)
+            return
+        }
+        // At login another app may still be starting up: try once more before saying anything.
+        pendingRetry = Task { [weak self] in
+            guard (try? await Task.sleep(for: .seconds(3))) != nil,
+                  let self, !self.terminating, let switcher = self.switcher
+            else { return }
+            switcher.start(blocked: self.takeoverBlock(launch: .normal)) { [weak self] status in
+                self?.started(status)
+                self?.openSettingsIfNeeded(firstLaunch: false)
+            }
+        }
+    }
+
+    /// After each start this delegate asked for: without TabberGuard, tries again
+    /// on `UnprotectedRetry`'s schedule, then opens Settings to say so.
+    private func started(_ status: ShortcutStatus) {
+        guard status == .unprotected else {
+            unprotectedRetry.reset()
+            return
+        }
+        switch unprotectedRetry.next() {
+        case let .retry(after: delay):
+            pendingRetry = Task { [weak self] in
+                guard (try? await Task.sleep(for: .seconds(delay))) != nil,
+                      let self, !self.terminating, let switcher = self.switcher,
+                      switcher.shortcut.status == .unprotected
+                else { return }
+                switcher.start(blocked: self.takeoverBlock(launch: .normal)) { [weak self] in self?.started($0) }
+            }
+        case .tellUser:
+            settings?.show()
+        case .done:
+            break
+        }
+    }
+
+    /// Warning: drop what's cheap to rebuild. Critical: drop more. The switcher waits for
+    /// an open session to end, so ⌘⇥ is never slowed or interrupted by it.
+    private func watchMemoryPressure() {
+        let source = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
+        source.setEventHandler { [weak self, weak source] in
+            guard let event = source?.data else { return }
+            MainActor.assumeIsolated {
+                self?.switcher?.releaseMemory(critical: event.contains(.critical))
+            }
+        }
+        source.activate()
+        memoryPressure = source
+    }
+
+    /// With no menu bar item by default, Settings says Tabber is running (first launch), or why ⌘⇥ isn't Tabber's.
+    private func openSettingsIfNeeded(firstLaunch: Bool) {
+        guard let switcher else { return }
+        let defaults = UserDefaults.standard
+        let notified = defaults.object(forKey: PrefKey.notifiedUntestedMajor) as? Int
+        guard SettingsAutoOpen.shouldOpen(firstLaunch: firstLaunch, status: switcher.shortcut.status,
+                                          notifiedUntestedMajor: notified)
+        else { return }
+        if case let .untested(major) = switcher.shortcut.status {
+            defaults.set(major, forKey: PrefKey.notifiedUntestedMajor)
+        }
+        settings?.show()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        terminating = true
+        pendingRetry?.cancel()
+        memoryPressure?.cancel()
+        // Settings quits when its pipe closes.
+        settings?.stop()
+        statusBar?.stop()
+        statusBar = nil
+        if isOwner {
+            NativeSwitcher.restore()
+            launchGuard.cleanExit()
+            // Tries the restore again if that failed, and tells the helper it's a clean
+            // quit only once ⌘⇥ is back on; otherwise the helper restores it.
+            switcher?.shortcutGuard.cleanExit()
+        }
+        DockGlass.clearLatchOnQuit()
+        CalendarIcon.clearLatchOnQuit()
+    }
+
+    /// Any window state macOS restores is decoded securely (Apple's advice since macOS 14).
+    func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
+
+    /// Opening Tabber again (Finder, Spotlight) opens Settings (also reachable via ⌘, or the optional menu bar item).
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if isOwner { settings?.show() }
+        return true
+    }
+
+    /// Why ⌘⇥ mustn't be taken now (`TakeoverGate`), or nil to go ahead.
+    private func takeoverBlock(launch: LaunchGuard.Decision) -> ShortcutStatus? {
+        TakeoverGate.blocked(osMajor: MacOS.major,
+                             switchedOff: UserDefaults.standard.bool(forKey: PrefKey.disableTakeover),
+                             launch: launch)
+    }
+
+    /// Settings' button. From safe mode the user accepts the risk, so the crash count
+    /// starts over; switched off, it turns the takeover back on.
+    /// Any scheduled retry gives way to it, and the retries start over.
+    private func retakeShortcut() {
+        guard let switcher, !terminating else { return }
+        switch switcher.shortcut.status {
+        case .safeMode: launchGuard.reset()
+        case .switchedOff: UserDefaults.standard.removeObject(forKey: PrefKey.disableTakeover)
+        default: break
+        }
+        pendingRetry?.cancel()
+        pendingRetry = nil
+        unprotectedRetry.reset()
+        switcher.start(blocked: takeoverBlock(launch: .normal)) { [weak self] in self?.started($0) }
+    }
+
+    /// Pauses or resumes taking ⌘⇥ over from the system switcher.
+    private func setPaused(_ paused: Bool) {
+        guard let switcher, !terminating else { return }
+        pendingRetry?.cancel()
+        pendingRetry = nil
+        unprotectedRetry.reset()
+        if paused {
+            UserDefaults.standard.set(true, forKey: PrefKey.disableTakeover)
+            switcher.setPaused(true)
+        } else {
+            retakeShortcut()
+        }
+    }
+
+    /// Only one copy may own ⌘⇥: of this build (Launch Services may start a second) or another
+    /// (Debug has its own bundle ID). Only rivals with a verified matching signing identity are
+    /// considered, and the earliest launched wins.
+    private func otherOwningInstance() -> NSRunningApplication? {
+        let current = NSRunningApplication.current
+        let candidates = TabberIdentity.rivals(of: Bundle.main.bundleIdentifier)
+            .flatMap(NSRunningApplication.runningApplications(withBundleIdentifier:))
+            .filter { !$0.isTerminated && $0.processIdentifier != current.processIdentifier }
+        guard !candidates.isEmpty else { return nil }
+        let own = Self.signingIdentity(for: nil)
+        let others = candidates.filter { rival in
+            let identity = Self.signingIdentity(for: rival.processIdentifier)
+            let allowed = TabberIdentity.canHandOver(own: own, rival: identity)
+            if !allowed {
+                Self.log.notice("Ignoring rival instance pid=\(rival.processIdentifier, privacy: .public): signing identity mismatch")
+            }
+            return allowed
+        }
+        let instances = (others + [current]).map { ($0.processIdentifier, $0.launchDate) }
+        let ownerPID = NativeSwitcherLedger.owner(of: instances)
+        return others.first { $0.processIdentifier == ownerPID }
+    }
+
+    /// Reads a running process's code-signing identity (`nil` for this process), checking
+    /// dynamic validity before inspecting its Team ID, CDHash and signature flags.
+    static func signingIdentity(for pid: pid_t?) -> TabberIdentity.SigningIdentity? {
+        var code: SecCode?
+        let copyStatus: OSStatus
+        if let pid {
+            let attributes = [kSecGuestAttributePid: pid] as CFDictionary
+            copyStatus = SecCodeCopyGuestWithAttributes(nil, attributes, SecCSFlags(), &code)
+        } else {
+            copyStatus = SecCodeCopySelf(SecCSFlags(), &code)
+        }
+        guard copyStatus == errSecSuccess, let code else { return nil }
+        guard SecCodeCheckValidity(code, SecCSFlags(), nil) == errSecSuccess else {
+            return TabberIdentity.SigningIdentity(teamID: nil, cdHash: nil, isAdHoc: false, isValid: false)
+        }
+        var staticCode: SecStaticCode?
+        guard SecCodeCopyStaticCode(code, SecCSFlags(), &staticCode) == errSecSuccess,
+              let staticCode
+        else { return nil }
+        var info: CFDictionary?
+        let flags = SecCSFlags(rawValue: UInt32(kSecCSSigningInformation))
+        guard SecCodeCopySigningInformation(staticCode, flags, &info) == errSecSuccess,
+              let dictionary = info as? [String: Any]
+        else { return nil }
+        let teamID = dictionary[kSecCodeInfoTeamIdentifier as String] as? String
+        let cdHash = dictionary[kSecCodeInfoUnique as String] as? Data
+        let rawFlags = (dictionary[kSecCodeInfoFlags as String] as? NSNumber)?.uint32Value ?? 0
+        let isAdHoc = SecCodeSignatureFlags(rawValue: rawFlags).contains(.adhoc)
+        return TabberIdentity.SigningIdentity(teamID: teamID, cdHash: cdHash, isAdHoc: isAdHoc, isValid: true)
+    }
+
+    /// Reopening the owning instance shows its Settings, as reopening this copy would have.
+    private func handOver(to owner: NSRunningApplication) {
+        guard let url = owner.bundleURL else { return NSApp.terminate(nil) }
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.addsToRecentItems = false
+        NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, error in
+            // Quits either way: only the owning instance may run.
+            if let error {
+                Self.log.error("""
+                    Reopening the running Tabber failed: \((error as NSError).domain, privacy: .public) \
+                    \((error as NSError).code, privacy: .public)
+                    """)
+            }
+            Task { @MainActor in NSApp.terminate(nil) }
+        }
+    }
+
+    /// kill, Ctrl-C and hang-up quit the normal way, so the system switcher is restored.
+    private func trapTerminationSignals() {
+        signalSources = [SIGTERM, SIGINT, SIGHUP].map { signalNumber in
+            signal(signalNumber, SIG_IGN)
+            let source = DispatchSource.makeSignalSource(signal: signalNumber, queue: .main)
+            source.setEventHandler {
+                MainActor.assumeIsolated { NSApp.terminate(nil) }
+            }
+            source.activate()
+            return source
+        }
+    }
+}

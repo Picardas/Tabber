@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ %lld" : {
+      "comment" : "Windows mode: an untitled window's label, the app's name and its window number among that app's windows, e.g. \"Notes 2\"."
+    },
+    "Pause Tabber" : {
+      "comment" : "Menu bar item: pauses Tabber and returns Command-Tab to macOS."
+    },
+    "Quit" : {
+      "comment" : "Menu bar item: quits Tabber."
+    },
+    "Resume Tabber" : {
+      "comment" : "Menu bar item: resumes Tabber taking over Command-Tab."
+    },
+    "Settings…" : {
+      "comment" : "Menu bar item: opens Tabber Settings."
+    },
+    "process switcher list" : {
+      "comment" : "VoiceOver's name for the switcher's list of apps, as it says it for the Dock's own switcher."
+    }
+  },
+  "version" : "1.0"
+}

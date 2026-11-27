@@ -1,0 +1,2724 @@
+{
+  "bundleIDs" : [
+    1036,
+    "com.apple.CoreSimulator.SimulatorTrampoline",
+    1017,
+    "com.apple.AirPlayUIAgent",
+    1039,
+    "com.apple.studentd",
+    1011,
+    "com.apple.dock.external.extra.arm64",
+    1032,
+    "none",
+    1028,
+    "com.apple.wifi.WiFiAgent",
+    1012,
+    "com.apple.ViewBridgeAuxiliary",
+    1051,
+    "com.apple.WebKit.GPU",
+    1005,
+    "com.apple.dock",
+    1059,
+    "com.apple.appkit.xpc.openAndSavePanelService",
+    1043,
+    "com.mitchellh.ghostty",
+    1013,
+    "com.apple.quicklook.QuickLookUIService",
+    1042,
+    "com.apple.controlcenter",
+    1024,
+    "com.apple.TextInputSwitcher",
+    1010,
+    "com.apple.dock.extra",
+    1041,
+    "com.apple.FolderActionsDispatcher",
+    1055,
+    "com.apple.Siri-Settings.extension",
+    1031,
+    "com.apple.AccessibilityUIServer",
+    1046,
+    "com.apple.systempreferences",
+    1019,
+    "com.apple.MenuBarAgent",
+    1053,
+    "com.apple.WebKit.Networking",
+    1029,
+    "com.apple.AppSSOAgent",
+    1056,
+    "com.apple.HeadphoneSettings",
+    1049,
+    "com.apple.Family-Settings.extension",
+    1050,
+    "com.apple.systempreferences.AppleIDSettings",
+    1022,
+    "com.apple.CoreLocationAgent",
+    1008,
+    "com.apple.talagent",
+    1018,
+    "com.apple.TextInputMenuAgent",
+    1002,
+    "none",
+    1027,
+    "com.apple.IOUIAgent",
+    1045,
+    "com.apple.Dictionary",
+    1064,
+    "com.picardas.Tabber.autotest",
+    1060,
+    "com.apple.quicklook.QuickLookUIService",
+    1020,
+    "com.apple.CampoRemoteService",
+    1025,
+    "com.apple.sharingd",
+    1038,
+    "com.apple.backgroundtaskmanagement.agent",
+    1006,
+    "com.apple.systemuiserver",
+    1021,
+    "com.apple.TextInputUI.xpc.CursorUIViewService",
+    1015,
+    "com.apple.campo",
+    1052,
+    "com.apple.FollowUpSettings.FollowUpSettingsExtension",
+    1003,
+    "com.apple.coreservices.uiagent",
+    1058,
+    "com.picardas.tabber.backdrop",
+    1063,
+    "com.picardas.windower.e",
+    1047,
+    "com.apple.TextEdit",
+    1034,
+    "com.apple.AuthenticationServicesCore.AuthenticationServicesAgent",
+    1004,
+    "com.apple.WindowManager",
+    1033,
+    "com.apple.WorkflowKit.ShortcutsViewService",
+    1048,
+    "com.apple.systempreferences.GeneralSettings",
+    1014,
+    "com.apple.chronod",
+    1054,
+    "com.apple.Classroom-Settings.extension",
+    1016,
+    "com.apple.notificationcenterui",
+    1023,
+    "com.apple.SoftwareUpdateNotificationManager",
+    1061,
+    "com.apple.Preview",
+    1030,
+    "com.apple.weather.menu",
+    1062,
+    "com.apple.ActivityMonitor",
+    1040,
+    "com.apple.systemevents",
+    1009,
+    "com.apple.wallpaper.agent",
+    1065,
+    "com.picardas.dummy.006",
+    1001,
+    "com.apple.loginwindow",
+    1007,
+    "com.apple.finder",
+    1057,
+    "com.apple.WebKit.WebContent",
+    1026,
+    "com.apple.UIKitSystemApp",
+    1044,
+    "com.apple.calculator",
+    1035,
+    "com.apple.security.Keychain-Circle-Notification",
+    1037,
+    "com.apple.CoreSimulator.CoreSimulatorService"
+  ],
+  "inputs" : {
+    "apps" : [
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1001
+      },
+      {
+        "isFinishedLaunching" : false,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1002
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1003
+      },
+      {
+        "isFinishedLaunching" : false,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1004
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1005
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1006
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : true,
+        "isTerminated" : false,
+        "pid" : 1007
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1008
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1009
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1010
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1011
+      },
+      {
+        "isFinishedLaunching" : false,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1012
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1013
+      },
+      {
+        "isFinishedLaunching" : false,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1014
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1015
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1016
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1017
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1018
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1019
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1020
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1021
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1022
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1023
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1024
+      },
+      {
+        "isFinishedLaunching" : false,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1025
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1026
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1027
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1028
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1029
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1030
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1031
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1032
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1033
+      },
+      {
+        "isFinishedLaunching" : false,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1034
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1035
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1036
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1037
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1038
+      },
+      {
+        "isFinishedLaunching" : false,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1039
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "launchDate" : 817257006.4867291,
+        "pid" : 1040
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1041
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1042
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : true,
+        "isTerminated" : false,
+        "launchDate" : 817257302.3584142,
+        "pid" : 1043
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : true,
+        "isTerminated" : false,
+        "launchDate" : 817257303.3114192,
+        "pid" : 1044
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : true,
+        "isTerminated" : false,
+        "launchDate" : 817257303.3386989,
+        "pid" : 1045
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : true,
+        "isTerminated" : false,
+        "launchDate" : 817257303.3674278,
+        "pid" : 1046
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : true,
+        "isTerminated" : false,
+        "launchDate" : 817257303.399178,
+        "pid" : 1047
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1048
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1049
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1050
+      },
+      {
+        "isFinishedLaunching" : false,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1051
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1052
+      },
+      {
+        "isFinishedLaunching" : false,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1053
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1054
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1055
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1056
+      },
+      {
+        "isFinishedLaunching" : false,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1057
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "launchDate" : 817257305.661946,
+        "pid" : 1058
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1059
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "pid" : 1060
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : true,
+        "isTerminated" : false,
+        "launchDate" : 817257338.58726,
+        "pid" : 1061
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : true,
+        "isTerminated" : false,
+        "launchDate" : 817257338.616899,
+        "pid" : 1062
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : true,
+        "isRegular" : true,
+        "isTerminated" : false,
+        "launchDate" : 817257343.1882062,
+        "pid" : 1063
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : false,
+        "isTerminated" : false,
+        "launchDate" : 817257346.0362082,
+        "pid" : 1064
+      },
+      {
+        "isFinishedLaunching" : true,
+        "isHidden" : false,
+        "isRegular" : true,
+        "isTerminated" : false,
+        "launchDate" : 817257346.6278901,
+        "pid" : 1065
+      }
+    ],
+    "frontmost" : {
+      "isFinishedLaunching" : true,
+      "isHidden" : false,
+      "isRegular" : true,
+      "isTerminated" : false,
+      "launchDate" : 817257302.3584142,
+      "pid" : 1043
+    },
+    "ownPID" : 1067,
+    "policy" : {
+      "allDesktops" : true,
+      "allWindows" : false,
+      "fullScreen" : true,
+      "hideAppsWithoutWindows" : false,
+      "showHidden" : true,
+      "showMinimized" : true
+    },
+    "schema" : 1,
+    "screens" : [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1470,
+          923
+        ]
+      ]
+    ],
+    "spaces" : {
+      "all" : [
+        1,
+        [
+          4935,
+          18,
+          5012,
+          4938,
+          4939,
+          37,
+          40,
+          5008,
+          4943,
+          30,
+          4945,
+          4941,
+          7,
+          6,
+          4995
+        ],
+        5,
+        [
+          3699,
+          4945,
+          3700,
+          19
+        ]
+      ],
+      "current" : [
+        1
+      ],
+      "fullScreen" : [
+
+      ],
+      "isStale" : false,
+      "shown" : [
+        1,
+        [
+          37,
+          4938,
+          4939,
+          4941,
+          4945,
+          6,
+          4935,
+          5012,
+          4943,
+          7,
+          18
+        ],
+        5,
+        [
+          3699,
+          3700,
+          4945,
+          19
+        ]
+      ],
+      "tags" : [
+        4938,
+        4299694081,
+        4941,
+        216172786413477889,
+        5008,
+        216172786413469697,
+        4943,
+        216172786413477889,
+        4939,
+        4299694081,
+        4995,
+        144115192375541761,
+        4935,
+        216172786413477889,
+        5012,
+        4299694081
+      ],
+      "tagsReread" : [
+        5008,
+        216172786413469697,
+        4995,
+        144115192375541761
+      ],
+      "tagsStatus" : "usable",
+      "tagsVerified" : true
+    },
+    "stageManager" : {
+      "off" : {
+
+      }
+    },
+    "windowEntries" : [
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            292,
+            581
+          ],
+          [
+            260,
+            122
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 5012,
+        "ownerPID" : 1065
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            140,
+            621
+          ],
+          [
+            300,
+            142
+          ]
+        ],
+        "layer" : 0,
+        "number" : 5008,
+        "ownerPID" : 1063
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            859
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "layer" : 0,
+        "number" : 5007,
+        "ownerPID" : 1021
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            859
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "layer" : 0,
+        "number" : 5006,
+        "ownerPID" : 1021
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 5005,
+        "ownerPID" : 1061
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 5004,
+        "ownerPID" : 1061
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 5003,
+        "ownerPID" : 1061
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 5002,
+        "ownerPID" : 1061
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            859
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "layer" : 0,
+        "number" : 5001,
+        "ownerPID" : 1021
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 5000,
+        "ownerPID" : 1062
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4999,
+        "ownerPID" : 1062
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4998,
+        "ownerPID" : 1062
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4997,
+        "ownerPID" : 1062
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4996,
+        "ownerPID" : 1021
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            255,
+            30
+          ],
+          [
+            960,
+            594
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4995,
+        "ownerPID" : 1062
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4963,
+        "ownerPID" : 1044
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4962,
+        "ownerPID" : 1044
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4959,
+        "ownerPID" : 1046
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4958,
+        "ownerPID" : 1046
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4957,
+        "ownerPID" : 1046
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4956,
+        "ownerPID" : 1046
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4948,
+        "ownerPID" : 1045
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4947,
+        "ownerPID" : 1045
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4946,
+        "ownerPID" : 1045
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            923
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4945,
+        "ownerPID" : 1058
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4944,
+        "ownerPID" : 1045
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            390,
+            30
+          ],
+          [
+            690,
+            562
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4943,
+        "ownerPID" : 1045
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            681,
+            250
+          ],
+          [
+            740,
+            545
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4942,
+        "ownerPID" : 1048
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            146,
+            66
+          ],
+          [
+            586,
+            488
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4941,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4940,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            285,
+            332
+          ],
+          [
+            230,
+            408
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4939,
+        "ownerPID" : 1044
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4936,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            222,
+            30
+          ],
+          [
+            648,
+            448
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4935,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4934,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4933,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4932,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4931,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            741,
+            30
+          ],
+          [
+            522,
+            856
+          ]
+        ],
+        "layer" : 101,
+        "number" : 4923,
+        "ownerPID" : 1042
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4961,
+        "ownerPID" : 1044
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4960,
+        "ownerPID" : 1044
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 24,
+        "number" : 3699,
+        "ownerPID" : 1066
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            681,
+            250
+          ],
+          [
+            740,
+            545
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4938,
+        "ownerPID" : 1046
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            569,
+            217
+          ],
+          [
+            332,
+            335
+          ]
+        ],
+        "layer" : 0,
+        "number" : 41,
+        "ownerPID" : 1030
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            1048,
+            29
+          ],
+          [
+            332,
+            894
+          ]
+        ],
+        "layer" : 25,
+        "number" : 40,
+        "ownerPID" : 1030
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            611,
+            382
+          ],
+          [
+            247,
+            100
+          ]
+        ],
+        "layer" : 2147483628,
+        "number" : 39,
+        "ownerPID" : 1024
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            859
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "layer" : 0,
+        "number" : 1879,
+        "ownerPID" : 1021
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            923
+          ]
+        ],
+        "layer" : 23,
+        "number" : 36,
+        "ownerPID" : 1016
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "layer" : 0,
+        "number" : 33,
+        "ownerPID" : 1007
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        "layer" : 0,
+        "number" : 1875,
+        "ownerPID" : 1015
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 24,
+        "number" : 32,
+        "ownerPID" : 1019
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 24,
+        "number" : 31,
+        "ownerPID" : 1019
+      },
+      {
+        "alpha" : 0,
+        "bounds" : [
+          [
+            415,
+            112
+          ],
+          [
+            640,
+            57
+          ]
+        ],
+        "layer" : 23,
+        "number" : 30,
+        "ownerPID" : 1015
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 26,
+        "ownerPID" : 1007
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4966,
+        "ownerPID" : 1059
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            923
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 20,
+        "number" : 17,
+        "ownerPID" : 1005
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4953,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 24,
+        "number" : 6,
+        "ownerPID" : 1066
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 28,
+        "ownerPID" : 1007
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4952,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            453,
+            323
+          ],
+          [
+            28,
+            40
+          ]
+        ],
+        "layer" : 2147483630,
+        "number" : 5,
+        "ownerPID" : 1066
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 27,
+        "ownerPID" : 1007
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4951,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4954,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 25,
+        "ownerPID" : 1007
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "layer" : 0,
+        "number" : 4949,
+        "ownerPID" : 1045
+      }
+    ],
+    "windows" : [
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            292,
+            581
+          ],
+          [
+            260,
+            122
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 5012,
+        "ownerPID" : 1065
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            140,
+            621
+          ],
+          [
+            300,
+            142
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 5008,
+        "ownerPID" : 1063
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            859
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 5007,
+        "ownerPID" : 1021
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            859
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 5006,
+        "ownerPID" : 1021
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 5005,
+        "ownerPID" : 1061
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 5004,
+        "ownerPID" : 1061
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 5003,
+        "ownerPID" : 1061
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 5002,
+        "ownerPID" : 1061
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            859
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 5001,
+        "ownerPID" : 1021
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 5000,
+        "ownerPID" : 1062
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4999,
+        "ownerPID" : 1062
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4998,
+        "ownerPID" : 1062
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4997,
+        "ownerPID" : 1062
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4996,
+        "ownerPID" : 1021
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            255,
+            30
+          ],
+          [
+            960,
+            594
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4995,
+        "ownerPID" : 1062
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4963,
+        "ownerPID" : 1044
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4962,
+        "ownerPID" : 1044
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4959,
+        "ownerPID" : 1046
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4958,
+        "ownerPID" : 1046
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4957,
+        "ownerPID" : 1046
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4956,
+        "ownerPID" : 1046
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4948,
+        "ownerPID" : 1045
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4947,
+        "ownerPID" : 1045
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4946,
+        "ownerPID" : 1045
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            923
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4945,
+        "ownerPID" : 1058
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4944,
+        "ownerPID" : 1045
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            390,
+            30
+          ],
+          [
+            690,
+            562
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4943,
+        "ownerPID" : 1045
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            681,
+            250
+          ],
+          [
+            740,
+            545
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4942,
+        "ownerPID" : 1048
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            146,
+            66
+          ],
+          [
+            586,
+            488
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4941,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4940,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            285,
+            332
+          ],
+          [
+            230,
+            408
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4939,
+        "ownerPID" : 1044
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4936,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            222,
+            30
+          ],
+          [
+            648,
+            448
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4935,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4934,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4933,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4932,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4931,
+        "ownerPID" : 1043
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4961,
+        "ownerPID" : 1044
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4960,
+        "ownerPID" : 1044
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            681,
+            250
+          ],
+          [
+            740,
+            545
+          ]
+        ],
+        "isOnscreen" : true,
+        "layer" : 0,
+        "number" : 4938,
+        "ownerPID" : 1046
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            569,
+            217
+          ],
+          [
+            332,
+            335
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 41,
+        "ownerPID" : 1030
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            859
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 1879,
+        "ownerPID" : 1021
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            64,
+            64
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 33,
+        "ownerPID" : 1007
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 1875,
+        "ownerPID" : 1015
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 26,
+        "ownerPID" : 1007
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            423
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4966,
+        "ownerPID" : 1059
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4953,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 28,
+        "ownerPID" : 1007
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4952,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 27,
+        "ownerPID" : 1007
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4951,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4954,
+        "ownerPID" : 1047
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 25,
+        "ownerPID" : 1007
+      },
+      {
+        "alpha" : 1,
+        "bounds" : [
+          [
+            0,
+            0
+          ],
+          [
+            1470,
+            30
+          ]
+        ],
+        "isOnscreen" : false,
+        "layer" : 0,
+        "number" : 4949,
+        "ownerPID" : 1045
+      }
+    ]
+  },
+  "macOS" : "27.2",
+  "mru" : [
+    1043,
+    1047,
+    1046,
+    1061,
+    1045,
+    1044,
+    1062,
+    1007,
+    1063,
+    1065
+  ],
+  "native" : [
+    "com.mitchellh.ghostty",
+    "com.apple.TextEdit",
+    "com.apple.systempreferences",
+    "com.apple.Preview",
+    "com.apple.Dictionary",
+    "com.apple.calculator",
+    "com.apple.ActivityMonitor",
+    "com.apple.finder",
+    "com.picardas.windower.e",
+    "com.picardas.dummy.006"
+  ],
+  "recordedAt" : 817257347.059377,
+  "scene" : "everyapp-apps",
+  "schema" : 1
+}
