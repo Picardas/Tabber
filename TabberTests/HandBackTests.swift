@@ -44,6 +44,20 @@ import Testing
         #expect(HandBack.retryTiming(sessionActive: false) == .now)
     }
 
+    @Test func aLaunchRestoreIsNeverRetriedWhileTabberHasTheShortcut() {
+        // Owned: the marker is Tabber's own, and a restore would put both switchers on ⌘⇥.
+        for status: ShortcutStatus in [.starting, .owned, .restoreFailed] {
+            #expect(!HandBack.retriesLaunchRestore(status: status), "\(status)")
+        }
+    }
+
+    @Test func aLaunchRestoreIsRetriedWhileTheShortcutIsntTabbers() {
+        for status: ShortcutStatus in [.switchedOff, .untested(major: 28), .safeMode(crashes: 2),
+                                       .unprotected, .takenElsewhere] {
+            #expect(HandBack.retriesLaunchRestore(status: status), "\(status)")
+        }
+    }
+
     /// The ledger refusing to turn ⌘⇥ back on, as `SwitcherController` hands back over it: at every
     /// point the system switcher or Tabber's hot key answers ⌘⇥, and once a retry works only the
     /// system switcher does.

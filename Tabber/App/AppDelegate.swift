@@ -27,6 +27,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var terminating = false
     /// Leaves safe mode once its 10 minutes are up; canceled by Try Again, Pause or quitting.
     private var safeModeEnd: Task<Void, Never>?
+    /// Tries again to turn on ⌘⇥ the last run left off, if that failed at launch; canceled by quitting.
+    private var launchRestore: Task<Void, Never>?
     /// Waiting for an unverified copy the user chose to quit, before deciding again; canceled by quitting.
     private var ownershipTask: Task<Void, Never>?
 
@@ -49,8 +51,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ProcessInfo.processInfo.disableSuddenTermination()
         trapTerminationSignals()
 
-        // A saved state at launch means the last run crashed.
-        NativeSwitcher.restore()
+        // A saved state at launch means the last run crashed. If turning ⌘⇥ back on fails, it's tried
+        // again while ⌘⇥ isn't Tabber's, rather than left off behind a status that says macOS has it.
+        if !NativeSwitcher.restore() {
+            Self.log.error("⌘⇥ left off by the last run couldn't be turned back on; retrying")
+            scheduleLaunchRestore()
+        }
         // Two crashes (or force quits) in a few minutes: leave ⌘⇥ to the system switcher.
         let launch = launchGuard.launch()
         let switcher = SwitcherController()
@@ -140,6 +146,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Tries the launch's failed restore again on `HandBackRetry`'s schedule, only while ⌘⇥ isn't
+    /// Tabber's (`HandBack.retriesLaunchRestore`), until it works.
+    private func scheduleLaunchRestore() {
+        launchRestore?.cancel()
+        launchRestore = Task { [weak self] in
+            var retry = HandBackRetry()
+            while true {
+                guard (try? await Task.sleep(for: .seconds(retry.next()))) != nil,
+                      let self, !self.terminating
+                else { return }
+                guard let switcher = self.switcher,
+                      HandBack.retriesLaunchRestore(status: switcher.shortcut.status)
+                else { continue }
+                if NativeSwitcher.restore() {
+                    Self.log.notice("⌘⇥ left off by the last run is back on after \(retry.attempts, privacy: .public) tries")
+                    return
+                }
+            }
+        }
+    }
+
     /// Waits until a launch would no longer be in safe mode (`LaunchGuard.safeModeRemaining`).
     /// `ContinuousClock`'s sleep counts while the Mac sleeps, so a deadline passed asleep fires at wake.
     private func scheduleSafeModeEnd() {
@@ -203,6 +230,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         terminating = true
         pendingRetry?.cancel()
         safeModeEnd?.cancel()
+        launchRestore?.cancel()
         ownershipTask?.cancel()
         memoryPressure?.cancel()
         // Settings quits when its pipe closes.

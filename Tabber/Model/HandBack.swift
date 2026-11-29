@@ -38,4 +38,15 @@ nonisolated enum HandBack {
     static func retryTiming(sessionActive: Bool) -> RetryTiming {
         sessionActive ? .afterSession : .now
     }
+
+    /// Whether a restore that failed at launch (⌘⇥ left off by the last run) may be tried again
+    /// now: only while ⌘⇥ isn't Tabber's. Once Tabber owns it the marker is its own live one, and a
+    /// restore would turn the system switcher on under Tabber's hot key; a pending hand-back
+    /// (`.restoreFailed`) retries by itself; and a start under way may take ⌘⇥ yet.
+    static func retriesLaunchRestore(status: ShortcutStatus) -> Bool {
+        switch status {
+        case .switchedOff, .untested, .safeMode, .unprotected, .takenElsewhere: true
+        case .starting, .owned, .restoreFailed: false
+        }
+    }
 }

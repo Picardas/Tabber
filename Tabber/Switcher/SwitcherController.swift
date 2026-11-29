@@ -458,7 +458,8 @@ final class SwitcherController: SessionHost {
     private func takeOver(guardReady: Bool) -> ShortcutStatus {
         guard guardReady else {
             Self.log.error("Leaving ⌘⇥ to the system switcher: TabberGuard isn't ready")
-            // The system switcher was never touched.
+            // The system switcher wasn't touched by this start (a restore that failed at launch is
+            // retried by the app delegate).
             stopGuard(restored: true)
             shortcut.status = .unprotected
             return .unprotected
