@@ -444,3 +444,25 @@ nonisolated enum Scenes {
         #expect(session.items().items.allSatisfy { $0.windowID != nil })
     }
 }
+
+/// Q in each recorded Apps-mode scene: Finder, which native lists, is listed and refused; every
+/// other listed app is asked to quit.
+@Suite(.needsRecordedSessions) struct RecordedQuitTests {
+    @Test(arguments: Scenes.apps)
+    func qIsRefusedOnlyForFinderWhichStaysListed(scene: String) throws {
+        let session = try RecordedSession.scene(scene)
+        let finder = try #require(session.pid(Scenes.finder))
+        #expect(session.native?.contains(Scenes.finder) == true)
+        #expect(session.listedBundleIDs().contains(Scenes.finder))
+        let apps = Dictionary(session.inputs.apps.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
+        for pid in session.take().items {
+            let app = try #require(apps[pid])
+            var actions = SessionActions()
+            let decision = actions.quit(pid, hasQuit: false,
+                                        isSwitchable: AppFilter.isSwitchable(app, ownPID: session.inputs.ownPID),
+                                        bundleID: session.bundleIDs[pid])
+            #expect(decision == (pid == finder ? SessionActions.Decision.refuse(.quitNotAllowed) : .press),
+                    "\(session.bundleIDs[pid] ?? "?")")
+        }
+    }
+}

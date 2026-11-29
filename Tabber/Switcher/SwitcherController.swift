@@ -133,6 +133,13 @@ final class SwitcherController: SessionHost {
         }
 
         var pid: pid_t { info.pid }
+        /// The app's bundle ID, for Q (`SessionActions.mayQuit`); nil for a synthetic app.
+        var bundleID: String? {
+            switch self {
+            case let .running(app): app.bundleIdentifier
+            case .synthetic: nil
+            }
+        }
         var isHidden: Bool {
             switch self {
             case let .running(app): app.isHidden
@@ -1371,14 +1378,17 @@ final class SwitcherController: SessionHost {
     }
 
     /// Q: asks the selected app to quit via `NSRunningApplication.terminate()`, so it prompts
-    /// to save as usual. The item stays listed until it exits (`appTerminated`), or beeps if
-    /// the request is refused or fails (`SessionActions`).
+    /// to save as usual. The item stays listed until it exits (`appTerminated`). Q beeps instead if it's
+    /// refused (an app that isn't switchable, or Finder, which macOS never quits) or the request fails
+    /// (`SessionActions`).
     private func quit(_ pid: pid_t) {
-        let switchable = sessionApps[pid].map { AppFilter.isSwitchable($0.info, ownPID: ownPID) } ?? false
-        switch actions.quit(pid, isSwitchable: switchable) {
+        let entry = sessionApps[pid], info = entry?.info
+        switch actions.quit(pid, hasQuit: info?.isTerminated ?? false,
+                            isSwitchable: info.map { AppFilter.isSwitchable($0, ownPID: ownPID) } ?? false,
+                            bundleID: entry?.bundleID) {
         case let .refuse(reason): return beep(reason)
-        // Held or repeated, Q presses once.
-        case .alreadyPressing: return
+        // Held or repeated, Q presses once; an app that has just quit needs nothing.
+        case .alreadyPressing, .gone: return
         case .press: break
         }
         let generation = sessionGeneration
@@ -1432,7 +1442,7 @@ final class SwitcherController: SessionHost {
         switch actions.close(item, listed: classified != nil, trusted: sessionTrusted) {
         case let .refuse(reason): return beep(reason)
         // Held or repeated, W presses once.
-        case .alreadyPressing: return
+        case .alreadyPressing, .gone: return
         case .press: break
         }
         guard let window = classified?.window else { return }

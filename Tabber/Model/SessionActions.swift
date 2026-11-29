@@ -10,6 +10,8 @@ nonisolated struct SessionActions: Sendable, Equatable {
     /// Why Q or W wasn't sent, as logged once a session (fixed text, so public).
     enum Refusal: String, Sendable, Hashable {
         case quitNotRegular = "Q not sent: not a regular app"
+        /// Finder: the Dock and its switcher never quit it (its Dock menu has Relaunch, not Quit).
+        case quitNotAllowed = "Q not sent: macOS doesn't quit this app"
         case quitFailed = "Q not sent: the app couldn't be asked to quit"
         case closeNoAccess = "W not sent: no Accessibility access"
         case closeStale = "W not sent: Accessibility looks stale"
@@ -27,6 +29,9 @@ nonisolated struct SessionActions: Sendable, Equatable {
         case refuse(Refusal)
         /// A press for it is already under way (Q or W held, repeated, or the app not answering): nothing.
         case alreadyPressing
+        /// Q only: the app has quit already, and its item is about to leave (`appTerminated`). Nothing happens,
+        /// as with a late `.stale` answer.
+        case gone
     }
 
     /// How a request or press came back, as `MenuQuit` and `WindowDetails.close` report it.
@@ -56,6 +61,19 @@ nonisolated struct SessionActions: Sendable, Equatable {
     /// How often a closed window's going is looked for.
     static let closeCheckInterval: Duration = .milliseconds(100)
 
+    /// The apps macOS never quits from its switcher or the Dock, by bundle ID, lowercased, as the Dock and
+    /// loginwindow pick them out: Finder alone (its Dock menu offers Relaunch, a force quit, instead). An exact
+    /// match: Finder's helper apps (`com.apple.finder.Open-AirDrop`...) quit as usual. Finder's own
+    /// `QuitMenuItem` isn't read; the Dock doesn't read it either.
+    static let unquittableBundleIDs: Set<String> = ["com.apple.finder"]
+
+    /// Whether Q may ask the app with `bundleID` to quit: not one macOS never quits (compared ignoring case,
+    /// as Launch Services does). An app with no bundle ID may.
+    static func mayQuit(bundleID: String?) -> Bool {
+        guard let bundleID else { return true }
+        return !unquittableBundleIDs.contains(bundleID.lowercased())
+    }
+
     /// Apps whose Quit press is under way.
     private(set) var quitsInFlight: Set<pid_t> = []
     /// Windows whose close press is under way.
@@ -63,10 +81,13 @@ nonisolated struct SessionActions: Sendable, Equatable {
 
     init() {}
 
-    /// Q on `pid`'s item: refused for an app that isn't a switchable one; sent once while
-    /// a quit for it is under way.
-    mutating func quit(_ pid: pid_t, isSwitchable: Bool) -> Decision {
+    /// Q on `pid`'s item: nothing for an app that has quit already; refused for an app that isn't a
+    /// switchable one, then for one macOS never quits (`mayQuit`, Finder), before anything is sent; sent
+    /// once while a quit for it is under way.
+    mutating func quit(_ pid: pid_t, hasQuit: Bool, isSwitchable: Bool, bundleID: String?) -> Decision {
+        guard !hasQuit else { return .gone }
         guard isSwitchable else { return .refuse(.quitNotRegular) }
+        guard Self.mayQuit(bundleID: bundleID) else { return .refuse(.quitNotAllowed) }
         return quitsInFlight.insert(pid).inserted ? .press : .alreadyPressing
     }
 

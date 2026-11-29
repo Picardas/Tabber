@@ -13,6 +13,8 @@ import Testing
     var presses: [String] = []
     var beeps: [SessionActions.Refusal] = []
     var trusted = true
+    /// Bundle IDs by pid, for Q (none by default).
+    var bundleIDs: [pid_t: String] = [:]
 
     /// A shown session on `items`, Q, H and W reaching it.
     init(_ items: [SwitcherItemID]) {
@@ -30,16 +32,16 @@ import Testing
         for effect in rig.host.applied[before...] {
             switch effect {
             case let .quit(pid):
-                switch actions.quit(pid, isSwitchable: true) {
+                switch actions.quit(pid, hasQuit: false, isSwitchable: true, bundleID: bundleIDs[pid]) {
                 case .press: presses.append("Q \(pid)")
                 case let .refuse(reason): beeps.append(reason)
-                case .alreadyPressing: break
+                case .alreadyPressing, .gone: break
                 }
             case let .close(item):
                 switch actions.close(item, listed: listed, trusted: trusted) {
                 case .press: presses.append("W \(item.windowID ?? 0)")
                 case let .refuse(reason): beeps.append(reason)
-                case .alreadyPressing: break
+                case .alreadyPressing, .gone: break
                 }
             default: break
             }
@@ -71,13 +73,77 @@ import Testing
         // The press comes back after the session, dropped as stale: no beep, and Q works again.
         #expect(rig.actions.quitFinished(2, .stale) == nil)
         #expect(rig.actions.quitsInFlight.isEmpty)
-        #expect(rig.actions.quit(2, isSwitchable: true) == .press)
+        #expect(rig.actions.quit(2, hasQuit: false, isSwitchable: true, bundleID: nil) == .press)
         #expect(rig.beeps.isEmpty)
     }
 
     @Test func qIsRefusedForAnAppThatIsntSwitchable() {
         var actions = SessionActions()
-        #expect(actions.quit(5, isSwitchable: false) == .refuse(.quitNotRegular))
+        #expect(actions.quit(5, hasQuit: false, isSwitchable: false, bundleID: nil) == .refuse(.quitNotRegular))
+        // Not regular still wins over Finder.
+        #expect(actions.quit(6, hasQuit: false, isSwitchable: false, bundleID: "com.apple.finder") == .refuse(.quitNotRegular))
+        #expect(actions.quitsInFlight.isEmpty)
+    }
+
+    /// As macOS: Finder isn't asked to quit, and nothing is under way for it, so each Q beeps again.
+    @Test func qIsRefusedForFinderBeforeAnythingIsSent() {
+        var actions = SessionActions()
+        for _ in 0..<2 {
+            #expect(actions.quit(4, hasQuit: false, isSwitchable: true, bundleID: "com.apple.finder") == .refuse(.quitNotAllowed))
+        }
+        #expect(actions.quitsInFlight.isEmpty)
+        #expect(actions.quit(5, hasQuit: false, isSwitchable: true, bundleID: "com.apple.Safari") == .press)
+    }
+
+    @Test(arguments: ["com.apple.finder", "com.apple.Finder", "COM.APPLE.FINDER"])
+    func finderIsRefusedWhateverTheCaseOfItsBundleID(bundleID: String) {
+        #expect(!SessionActions.mayQuit(bundleID: bundleID))
+    }
+
+    /// Only Finder: its helper apps, a look-alike and an app with no bundle ID may be asked to quit.
+    @Test(arguments: ["com.apple.Safari", "com.apple.Preview", "com.apple.finder.Open-AirDrop",
+                      "com.apple.findmy", nil] as [String?])
+    func everyOtherAppMayBeAskedToQuit(bundleID: String?) {
+        #expect(SessionActions.mayQuit(bundleID: bundleID))
+    }
+
+    /// Q on Finder beeps and changes nothing: it stays listed and selected, the session goes on, H still
+    /// hides it, and releasing ⌘ switches to it.
+    @Test @MainActor func qOnFinderBeepsAndLeavesItListedAndSwitchable() {
+        let rig = ActionsRig([.app(1), .app(2), .app(3)])
+        rig.bundleIDs = [1: "com.apple.Safari", 2: "com.apple.finder", 3: "com.apple.mail"]
+        rig.send(.quitSelected)
+        rig.send(.quitSelected)
+        #expect(rig.presses.isEmpty)
+        #expect(rig.beeps == [.quitNotAllowed, .quitNotAllowed])
+        #expect(rig.rig.runner.isActive && rig.rig.runner.state.items == [.app(1), .app(2), .app(3)])
+        #expect(rig.rig.runner.state.selectedItem == .app(2))
+        rig.send(.hideSelected)
+        #expect(rig.rig.host.applied.last == .hide(2))
+        #expect(rig.beeps.count == 2)
+        rig.rig.tick(after: 0.05, commandDown: false)
+        rig.rig.tick(after: 0.01, commandDown: false)
+        #expect(rig.rig.activations == [.app(2)])
+    }
+
+    /// In Windows mode W still closes a Finder window; Q on it still doesn't quit Finder.
+    @Test @MainActor func wStillClosesAFinderWindowWhileQIsRefused() {
+        let items: [SwitcherItemID] = [.window(1, 11), .window(2, 21), .window(2, 22)]
+        let rig = ActionsRig(items)
+        rig.bundleIDs = [1: "com.apple.Safari", 2: "com.apple.finder"]
+        rig.send(.closeSelected)
+        rig.send(.quitSelected)
+        #expect(rig.presses == ["W 21"])
+        #expect(rig.beeps == [.quitNotAllowed])
+        #expect(rig.rig.runner.state.items == items)
+    }
+
+    /// An app that has just quit, before its item leaves, gets no beep: nothing to send, as when MenuQuit
+    /// finds it gone.
+    @Test func qOnAnAppThatHasJustQuitIsSilent() {
+        var actions = SessionActions()
+        #expect(actions.quit(3, hasQuit: true, isSwitchable: false, bundleID: nil) == .gone)
+        #expect(actions.quit(3, hasQuit: true, isSwitchable: false, bundleID: "com.apple.finder") == .gone)
         #expect(actions.quitsInFlight.isEmpty)
     }
 
@@ -88,7 +154,7 @@ import Testing
             (.pressed, nil), (.stale, nil), (.failed, .quitFailed),
         ]
         for (outcome, refusal) in cases {
-            #expect(actions.quit(7, isSwitchable: true) == .press)
+            #expect(actions.quit(7, hasQuit: false, isSwitchable: true, bundleID: nil) == .press)
             #expect(actions.quitFinished(7, outcome) == refusal, "\(outcome)")
         }
     }

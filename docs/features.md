@@ -32,7 +32,7 @@ Tabber replaces the built-in `⌘⇥` switcher on the same shortcut and matches 
 - **`←` / `→` (and `↑` / `↓` in Windows List):** Move the selection; holding repeats, just like a held `⇥`.
 - **Releasing `⌘`:** Switches to the selected app or window. A quick `⌘⇥` switches to the previous app without showing the panel; a quick `⌘⇧⇥` switches to the least recently used one.
 - **`Esc`:** Cancels the session.
-- **`Q`:** Asks the selected app to quit via `NSRunningApplication.terminate()`, so apps with unsaved work prompt first, without requiring Accessibility. The app stays listed until it exits; if it refuses, `Q` beeps and does nothing. In Windows mode `Q` still quits the whole app.
+- **`Q`:** Asks the selected app to quit via `NSRunningApplication.terminate()`, so apps with unsaved work prompt first, without requiring Accessibility. The app stays listed until it exits, and stays if it declines to quit (a cancelled save prompt, say); `Q` beeps and does nothing only if the request can't be sent. Finder can't be quit, as with macOS: `Q` on Finder beeps and leaves it running and listed (Force Quit, `⌘⌥Esc`, offers *Relaunch*). In Windows mode `Q` still quits the whole app.
 - **`W` (Windows mode):** Closes the selected window by pressing its close button via Accessibility (`kAXCloseButtonSubrole`); windows with unsaved changes prompt once you release `⌘` and stay listed. The switcher remains open and the next item takes its place. Without Accessibility, or if the window cannot be identified, `W` beeps and does nothing. Works across desktops and full-screen spaces.
 - **`H`:** Hides the selected app. `Q`, `H`, and `W` follow your keyboard layout.
 - **`⌘,`:** Opens **Settings** directly from the open switcher, ending the session cleanly.
