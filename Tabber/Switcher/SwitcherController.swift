@@ -104,7 +104,8 @@ final class SwitcherController: SessionHost {
         var disableNativeSwitcher: () -> Bool = { NativeSwitcher.disable() }
         var restoreNativeSwitcher: () -> NativeSwitcherRestore = { NativeSwitcher.restoreReport() }
         var reassertNativeSwitcher: () -> Bool = { NativeSwitcher.reassert() }
-        var systemSwitcherIsOn: () -> Bool? = { NativeSwitcher.systemSwitcherIsOn }
+        /// Whether the system switcher has ⌘⇥ (or, `backward`, ⌘⇧⇥) now.
+        var systemSwitcherIsOn: (_ backward: Bool) -> Bool? = { NativeSwitcher.systemSwitcherIsOn(backward: $0) }
         var onActivate: ((_ item: SwitcherItemID, _ restore: RestoreAction) -> Void)? = nil
         var onHide: ((pid_t) -> Void)? = nil
         var onCancelPendingActivation: (() -> Void)? = nil
@@ -650,10 +651,11 @@ final class SwitcherController: SessionHost {
         }
         // Something may have turned the system switcher back on; then both would answer. Taken
         // back only while the helper is ready: while it restarts, it's left as it is (`restartGuard`).
-        // The system switcher's state is read only when the helper isn't ready, as before.
+        // The system switcher's state is read only when the helper isn't ready, as before, and for the
+        // pressed shortcut: ⌘⇧⇥ is the system's hot key 2, which a half-done restore may leave off.
         let guardReady = isGuardReady
         switch GuardLossPolicy.press(guardReady: guardReady,
-                                     systemSwitcherIsOn: guardReady ? nil : dependencies.systemSwitcherIsOn()) {
+                                     systemSwitcherIsOn: guardReady ? nil : dependencies.systemSwitcherIsOn(backward)) {
         case .reassert:
             guard reassertOrGiveWay() else { return }
         case .leaveToSystem:

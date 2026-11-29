@@ -79,10 +79,12 @@ nonisolated enum NativeSwitcher {
         return true
     }
 
-    /// Whether the system switcher has ⌘⇥ now (hot key 1 on); nil when the function is missing.
-    /// Read while TabberGuard restarts, when Tabber doesn't take ⌘⇥ back but must not answer it twice.
-    static var systemSwitcherIsOn: Bool? {
-        isEnabled.map { $0(ShortcutGuardProtocol.hotKeyIDs[0]) }
+    /// Whether the system switcher has the pressed shortcut now: ⌘⇥ (hot key 1), or with `backward`
+    /// ⌘⇧⇥ (hot key 2), as a half-done restore may leave one on and not the other; nil when the
+    /// function is missing. Read while TabberGuard restarts or ⌘⇥ is being given back, when Tabber
+    /// doesn't take ⌘⇥ back but must not answer it twice.
+    static func systemSwitcherIsOn(backward: Bool) -> Bool? {
+        isEnabled.map { $0(NativeSwitcherLedger.hotKeyID(backward: backward)) }
     }
 
     /// Current virtual key code and CGS modifier flags for symbolic hot key 27

@@ -15,7 +15,11 @@ import Testing
     var guardReady = false
     var restartReady = false
     var lossesUsedUp = false
+    /// Hot keys 1 (⌘⇥) and 2 (⌘⇧⇥) of the system switcher, as read.
     var systemSwitcherIsOn: Bool? = false
+    var systemBackwardIsOn: Bool? = false
+    /// Which shortcut each read was for: true for ⌘⇧⇥.
+    var systemReads: [Bool] = []
     var lostHandler: (() -> Void)?
     /// Scheduled retries, by delay; `fireRetry` runs the latest.
     var scheduled: [Double] = []
@@ -70,7 +74,10 @@ import Testing
             return restores.isEmpty ? NativeSwitcherRestore(shortcutBack: true, windowCycleBack: true)
                 : restores.removeFirst()
         }
-        dependencies.systemSwitcherIsOn = { [unowned self] in systemSwitcherIsOn }
+        dependencies.systemSwitcherIsOn = { [unowned self] backward in
+            systemReads.append(backward)
+            return backward ? systemBackwardIsOn : systemSwitcherIsOn
+        }
         dependencies.scheduleHandBackRetry = { [unowned self] delay, retry in
             scheduled.append(delay)
             pendingRetry = retry
@@ -230,6 +237,22 @@ import Testing
         rig.loseTheGuard()
         rig.systemSwitcherIsOn = true
         rig.hotKeys.onPress?(.next)
+        #expect(!rig.controller.isSessionActive)
+        #expect(rig.systemReads == [false])
+    }
+
+    /// A half-done restore: ⌘⇥ (hot key 1) back on, ⌘⇧⇥ (hot key 2) still off. Each press is decided
+    /// by its own hot key, so ⌘⇧⇥ isn't left to a system switcher that won't answer it.
+    @Test func aBackwardPressIsDecidedByTheSystemsBackwardHotKey() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck]
+        rig.loseTheGuard()
+        rig.systemSwitcherIsOn = true
+        rig.systemBackwardIsOn = true
+        rig.hotKeys.onPress?(.previous)
+        #expect(rig.systemReads == [true])
         #expect(!rig.controller.isSessionActive)
     }
 }

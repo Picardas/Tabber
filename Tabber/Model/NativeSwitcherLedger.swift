@@ -10,6 +10,12 @@ nonisolated struct NativeSwitcherLedger {
     /// CGSSymbolicHotKey values for ⌘⇥ and ⌘⇧⇥.
     static let hotKeyIDs: [UInt32] = [1, 2]
 
+    /// The system hot key a press of Tabber's ⌘⇥ (or, `backward`, ⌘⇧⇥) hot key competes with:
+    /// each is checked on its own, as a half-done restore may leave one on and not the other.
+    static func hotKeyID(backward: Bool) -> UInt32 {
+        hotKeyIDs[backward ? 1 : 0]
+    }
+
     /// A hot key call that failed.
     struct Failure: Equatable {
         /// The hot key (`hotKeyIDs`).

@@ -86,4 +86,27 @@ import Testing
         #expect(!registered)
         #expect(hotKeys.state == [true, true])
     }
+
+    /// ⌘⇥ back on but ⌘⇧⇥ refused: the hand-back keeps Tabber's hot keys, and each press, decided by
+    /// its own system hot key (`NativeSwitcherLedger.hotKeyID`), is answered by exactly one switcher.
+    @Test func aHalfRestoredShortcutIsKeptAndEachDirectionAnsweredOnce() {
+        let hotKeys = FakeHotKeys(), store = MemoryStore()
+        let ledger = NativeSwitcherLedger(isEnabled: hotKeys.isEnabled, setEnabled: hotKeys.set,
+                                          store: store, key: "test.savedNativeSwitcherState")
+        #expect(ledger.takeOver() == nil)
+        hotKeys.refusingEnable = [2]
+        _ = ledger.restore()
+        #expect(hotKeys.state == [true, false])
+        let restore = NativeSwitcherRestore(shortcutBack: !ledger.hasMarker, windowCycleBack: true)
+        let steps = HandBack.steps(restore: restore, retrying: false, holdsHotKey: true)
+        #expect(!steps.contains(.unregister))
+        for backward in [false, true] {
+            // What really answers: the system's ⌘⇥ is hot key 1, its ⌘⇧⇥ hot key 2.
+            let systemAnswers = hotKeys.state[backward ? 1 : 0]
+            // What Tabber reads before deciding.
+            let read = hotKeys.isEnabled(NativeSwitcherLedger.hotKeyID(backward: backward))
+            let tabberAnswers = GuardLossPolicy.press(guardReady: false, systemSwitcherIsOn: read) == .open
+            #expect(systemAnswers != tabberAnswers, "backward: \(backward)")
+        }
+    }
 }
