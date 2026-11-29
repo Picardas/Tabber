@@ -142,7 +142,7 @@ struct StringCatalogTests {
 /// harness links TabberTests in through a symlink, so the path is resolved first.
 nonisolated enum StringCatalog {
     static let crashesKey =
-        "Tabber quit unexpectedly %lld times in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again."
+        "Tabber quit unexpectedly %lld times in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again or 10 minutes pass."
 
     struct Catalog: Decodable {
         var sourceLanguage: String

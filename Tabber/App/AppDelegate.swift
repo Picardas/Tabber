@@ -26,6 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var pendingRetry: Task<Void, Never>?
     /// Quitting: no retry may start once this is set.
     private var terminating = false
+    /// Leaves safe mode once its 10 minutes are up; canceled by Try Again, Pause or quitting.
+    private var safeModeEnd: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         #if DEBUG
@@ -70,6 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switcher.start(blocked: takeoverBlock(launch: launch)) { [weak self] status in
             self?.firstStart(ended: status, firstLaunch: firstLaunch)
         }
+        // Safe mode lasts until Try Again or its 10 minutes are up, as a relaunch would see them.
+        if case .safeMode = launch { scheduleSafeModeEnd() }
         // Built here, at launch, never on the ⌘⇥ path.
         CalendarIcon.prepareIfRunning()
         watchMemoryPressure()
@@ -131,6 +135,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Waits until a launch would no longer be in safe mode (`LaunchGuard.safeModeRemaining`).
+    /// `ContinuousClock`'s sleep counts while the Mac sleeps, so a deadline passed asleep fires at wake.
+    private func scheduleSafeModeEnd() {
+        safeModeEnd?.cancel()
+        safeModeEnd = nil
+        guard let remaining = launchGuard.safeModeRemaining(now: Date()) else { return }
+        safeModeEnd = Task { [weak self] in
+            guard (try? await Task.sleep(for: .seconds(remaining))) != nil,
+                  let self, !self.terminating
+            else { return }
+            self.safeModeEnded()
+        }
+    }
+
+    /// Safe mode's time is up: ⌘⇥ is taken as at a normal launch, unless the user chose otherwise
+    /// meanwhile (Pause) or the clock moved back so the crashes still count.
+    private func safeModeEnded() {
+        safeModeEnd = nil
+        guard let switcher, !terminating, case .safeMode = switcher.shortcut.status else { return }
+        // Checked again by the wall clock, which the crash times use: set back, safe mode goes on.
+        guard launchGuard.safeModeRemaining(now: Date()) == nil else { return scheduleSafeModeEnd() }
+        Self.log.notice("Safe mode is over: taking ⌘⇥ again")
+        pendingRetry?.cancel()
+        pendingRetry = nil
+        unprotectedRetry.reset()
+        switcher.start(blocked: takeoverBlock(launch: .normal)) { [weak self] status in
+            self?.started(status)
+            self?.openSettingsIfNeeded(firstLaunch: false)
+        }
+    }
+
     /// Warning: drop what's cheap to rebuild. Critical: drop more. The switcher waits for
     /// an open session to end, so ⌘⇥ is never slowed or interrupted by it.
     private func watchMemoryPressure() {
@@ -162,6 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         terminating = true
         pendingRetry?.cancel()
+        safeModeEnd?.cancel()
         memoryPressure?.cancel()
         // Settings quits when its pipe closes.
         settings?.stop()
@@ -206,6 +242,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         pendingRetry?.cancel()
         pendingRetry = nil
+        safeModeEnd?.cancel()
+        safeModeEnd = nil
         unprotectedRetry.reset()
         switcher.shortcutGuard.resetLosses()
         switcher.start(blocked: takeoverBlock(launch: .normal)) { [weak self] in self?.started($0) }
@@ -216,6 +254,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let switcher, !terminating else { return }
         pendingRetry?.cancel()
         pendingRetry = nil
+        safeModeEnd?.cancel()
+        safeModeEnd = nil
         unprotectedRetry.reset()
         if paused {
             UserDefaults.standard.set(true, forKey: PrefKey.disableTakeover)

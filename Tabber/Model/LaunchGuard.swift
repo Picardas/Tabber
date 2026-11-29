@@ -60,6 +60,17 @@ nonisolated struct LaunchGuard {
         return crashes.count >= Self.limit ? .safeMode(crashes: crashes.count) : .normal
     }
 
+    /// How long the safe mode a launch now would see still lasts: until fewer than `limit`
+    /// crashes are left in the window, as the next launch would count them. Nil when a launch
+    /// now wouldn't be in safe mode. It only reads: this run's own marker isn't counted, so a
+    /// run in safe mode asks this (never `launch` again) to leave it when its time is up.
+    func safeModeRemaining(now: Date = Date()) -> TimeInterval? {
+        let crashes = recentCrashes(now: now).sorted()
+        guard crashes.count >= Self.limit else { return nil }
+        // In (0, window]: every crash kept is after the cutoff and not in the future.
+        return crashes[crashes.count - Self.limit] + Self.window - now.timeIntervalSince1970
+    }
+
     /// A normal quit: this run doesn't count as a crash.
     func cleanExit() {
         store.removeObject(forKey: runningKey)

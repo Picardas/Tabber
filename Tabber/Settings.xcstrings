@@ -263,7 +263,7 @@
       "comment" : "Spoken by VoiceOver when Tabber takes ⌘⇥ while Settings is open.",
       "extractionState" : "manual"
     },
-    "Tabber quit unexpectedly %lld times in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again." : {
+    "Tabber quit unexpectedly %lld times in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again or 10 minutes pass." : {
       "comment" : "Warning in Settings after several crashes in a row; the argument is how many.",
       "extractionState" : "manual",
       "localizations" : {
@@ -273,13 +273,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tabber quit unexpectedly %lld time in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again."
+                  "value" : "Tabber quit unexpectedly %lld time in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again or 10 minutes pass."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tabber quit unexpectedly %lld times in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again."
+                  "value" : "Tabber quit unexpectedly %lld times in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again or 10 minutes pass."
                 }
               }
             }
@@ -287,7 +287,7 @@
         }
       }
     },
-    "Tabber quit unexpectedly twice in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again." : {
+    "Tabber quit unexpectedly twice in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again or 10 minutes pass." : {
       "comment" : "Warning in Settings after two crashes in a row.",
       "extractionState" : "manual"
     },

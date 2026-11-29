@@ -104,4 +104,81 @@ import Testing
         // A second crash in the same boot session triggers safe mode.
         #expect(guardian.launch(now: start + 120, bootSession: "boot-1") == .safeMode(crashes: 2))
     }
+
+    // A run in safe mode leaves it when a relaunch would: once fewer than two crashes are left in
+    // the window (`safeModeRemaining`).
+    @Test func safeModeEndsWhenARelaunchWouldNoLongerBeInIt() {
+        let guardian = LaunchGuard(store: MemoryStore())
+        _ = guardian.launch(now: start)
+        _ = guardian.launch(now: start + 60)
+        #expect(guardian.launch(now: start + 120) == .safeMode(crashes: 2))
+        // The crash at +60 leaves the window at +660.
+        #expect(guardian.safeModeRemaining(now: start + 120) == 540)
+        #expect(guardian.safeModeRemaining(now: start + 659) == 1)
+        #expect(guardian.safeModeRemaining(now: start + 660) == nil)
+        guardian.cleanExit()
+        #expect(guardian.launch(now: start + 660) == .normal)
+    }
+
+    @Test func aNormalRunHasNoSafeModeToEnd() {
+        let guardian = LaunchGuard(store: MemoryStore())
+        _ = guardian.launch(now: start)
+        #expect(guardian.safeModeRemaining(now: start) == nil)
+        // One crash is tolerated.
+        _ = guardian.launch(now: start + 60)
+        #expect(guardian.safeModeRemaining(now: start + 60) == nil)
+    }
+
+    @Test func tryAgainEndsSafeModeAtOnce() {
+        let guardian = LaunchGuard(store: MemoryStore())
+        _ = guardian.launch(now: start)
+        _ = guardian.launch(now: start + 60)
+        _ = guardian.launch(now: start + 120)
+        guardian.reset()
+        #expect(guardian.safeModeRemaining(now: start + 120) == nil)
+    }
+
+    @Test func safeModeNeverLastsLongerThanTheWindow() {
+        let guardian = LaunchGuard(store: MemoryStore())
+        _ = guardian.launch(now: start)
+        _ = guardian.launch(now: start + 1)
+        #expect(guardian.launch(now: start + 2) == .safeMode(crashes: 2))
+        // Back-to-back crashes, a second apart: all but that second of the window.
+        #expect(guardian.safeModeRemaining(now: start + 2) == LaunchGuard.window - 1)
+        for offset in stride(from: 2.0, to: 2 + LaunchGuard.window, by: 37) {
+            let remaining = guardian.safeModeRemaining(now: start + offset)
+            if let remaining {
+                #expect(remaining > 0)
+                #expect(remaining <= LaunchGuard.window)
+            }
+        }
+        // Three crashes: it lasts until the second newest leaves the window.
+        _ = guardian.launch(now: start + 300)
+        #expect(guardian.safeModeRemaining(now: start + 300) == 2 + LaunchGuard.window - 300)
+    }
+
+    @Test func aClockSetBackEndsSafeMode() {
+        let guardian = LaunchGuard(store: MemoryStore())
+        _ = guardian.launch(now: start)
+        _ = guardian.launch(now: start + 60)
+        _ = guardian.launch(now: start + 120)
+        // Before the newest crash, it's dated in the future and dropped: one crash is left.
+        #expect(guardian.safeModeRemaining(now: start + 100) == nil)
+    }
+
+    @Test func askingHowLongSafeModeLastsChangesNothing() {
+        let store = MemoryStore()
+        let guardian = LaunchGuard(store: store)
+        _ = guardian.launch(now: start)
+        _ = guardian.launch(now: start + 60)
+        _ = guardian.launch(now: start + 120)
+        let crashes = store.values[PrefKey.recentCrashes] as? [Double]
+        let marker = store.values[PrefKey.appRunning] as? String
+        _ = guardian.safeModeRemaining(now: start + 130)
+        _ = guardian.safeModeRemaining(now: start + 700)
+        #expect(store.values[PrefKey.recentCrashes] as? [Double] == crashes)
+        #expect(store.values[PrefKey.appRunning] as? String == marker)
+        // This run's own marker isn't counted as a crash.
+        #expect(guardian.safeModeRemaining(now: start + 130) == 530)
+    }
 }

@@ -212,10 +212,10 @@ struct SettingsView: View {
         case let .safeMode(crashes):
             // Two is the usual case (the limit), said in words; more takes the catalog's plural.
             crashes == 2
-                ? String(localized: "Tabber quit unexpectedly twice in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again.",
+                ? String(localized: "Tabber quit unexpectedly twice in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again or 10 minutes pass.",
                          table: SettingsHost.table, bundle: SettingsHost.bundle,
                          comment: "Warning in Settings after two crashes in a row.")
-                : String(localized: "Tabber quit unexpectedly \(crashes) times in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again.",
+                : String(localized: "Tabber quit unexpectedly \(crashes) times in 10 minutes, so ⌘⇥ uses the macOS app switcher until you click Try Again or 10 minutes pass.",
                          table: SettingsHost.table, bundle: SettingsHost.bundle,
                          comment: "Warning in Settings after several crashes in a row; the argument is how many.")
         }
