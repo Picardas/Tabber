@@ -42,7 +42,7 @@ Tabber replaces the built-in `⌘⇥` switcher on the same shortcut and matches 
 
 ## Settings
 
-- **Opening Settings:** Launch Tabber again (from Finder or Spotlight), press **`⌘,`** while the switcher is open, or choose *Settings…* from the optional menu bar icon. Only one copy of Tabber runs at a time; launching a second copy verifies the running copy's code-signing identity (matching Team ID, or matching CDHash for ad-hoc builds) and opens the first copy's Settings. Settings runs in an isolated helper (`TabberSettings`) launched via `posix_spawn` and exits when closed (`⌘W` or `⌘Q`) while Tabber keeps running.
+- **Opening Settings:** Launch Tabber again (from Finder or Spotlight), press **`⌘,`** while the switcher is open, or choose *Settings…* from the optional menu bar icon. Only one copy of Tabber runs at a time; launching a second copy checks the running copy's code signature, looked up by audit token, for an Apple-issued certificate for the same Team ID, or the same CDHash for ad-hoc builds, and opens the first copy's Settings. Settings runs in an isolated helper (`TabberSettings`) launched via `posix_spawn` and exits when closed (`⌘W` or `⌘Q`) while Tabber keeps running.
   - Settings also opens automatically on first launch and whenever `⌘⇥` is not Tabber's (another app owns it, Tabber is in safe mode, or the macOS version is unsupported, once per version), explaining why and offering *Try Again* where applicable.
 - **Switch between & layout:** Choose *Apps* or *Windows*, and in Windows mode choose *Icons* or *List* (with window state cues).
 - **Show toggles:** *Minimized windows*, *Hidden apps*, *Apps on all desktops*, *Full-screen apps*, and *Include windowless apps* (all on by default).
