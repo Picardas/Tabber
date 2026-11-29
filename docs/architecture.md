@@ -34,7 +34,7 @@ Release builds set `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO` so `get-task-allow`
 
 ## Private APIs
 
-Every private call is gated by `PrivateAPIGate` (kill switch → macOS major version check → runtime symbol/signature check) and falls back cleanly.
+Every private call is gated by `PrivateAPIGate` (kill switch → macOS major version check → runtime symbol/signature check) and falls back cleanly. Enable-only restores (`NativeSwitcher.restore`, `TabberGuard`) skip the gate on purpose, so a leftover marker is restored on any macOS.
 
 | Private API | Purpose | Fallback if missing or disabled |
 |---|---|---|
