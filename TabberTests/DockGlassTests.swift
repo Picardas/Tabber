@@ -8,15 +8,10 @@ import Testing
 @testable import Tabber
 
 @Suite(.serialized) struct DockGlassTests {
-    private func makeDefaults() -> (suiteName: String, defaults: UserDefaults) {
-        let suiteName = "com.picardas.TabberTests.DockGlass.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suiteName)!
-        return (suiteName, defaults)
-    }
-
     @Test func caTreeStructureAndFiltersOnMacOS27() throws {
-        let (suiteName, defaults) = makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let suite = TestDefaults()
+        defer { suite.remove() }
+        let defaults = suite.defaults
 
         #expect(MacOS.major == 27)
         let glass = try #require(DockGlass.make(options: DisplayOptions(), defaults: defaults, clearDelay: 0.05))
@@ -75,8 +70,9 @@ import Testing
     }
 
     @Test func allEightDisplayOptionsCombinationsBuildAndLayout() throws {
-        let (suiteName, defaults) = makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let suite = TestDefaults()
+        defer { suite.remove() }
+        let defaults = suite.defaults
 
         #expect(DisplayOptions.all.count == 8)
         for options in DisplayOptions.all {
@@ -106,8 +102,9 @@ import Testing
     }
 
     @Test func liquidGlassSliderValuesFromEphemeralDefaults() throws {
-        let (suiteName, defaults) = makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let suite = TestDefaults()
+        defer { suite.remove() }
+        let defaults = suite.defaults
 
         // Missing key -> falls back to whatever global domain stores (systemDefault when unset).
         #expect(LiquidGlass(stored: nil) == .systemDefault)
@@ -144,8 +141,9 @@ import Testing
     }
 
     @Test func killSwitchAndCrashLatchWithClearLatchOnQuit() throws {
-        let (suiteName, defaults) = makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let suite = TestDefaults()
+        defer { suite.remove() }
+        let defaults = suite.defaults
 
         // Kill switch disables DockGlass without writing crash latch.
         defaults.set(true, forKey: PrefKey.disableDockGlass)
@@ -175,10 +173,11 @@ import Testing
     }
 
     @Test func didShowClearsLatchAndReArmsOnAppearanceSwitch() async throws {
-        let (suiteName, defaults) = makeDefaults()
+        let suite = TestDefaults()
+        let defaults = suite.defaults
         defer {
             DockGlass.clearLatchOnQuit(defaults: defaults)
-            defaults.removePersistentDomain(forName: suiteName)
+            suite.remove()
         }
 
         let glass = try #require(DockGlass.make(options: DisplayOptions(), defaults: defaults, clearDelay: 0.03))

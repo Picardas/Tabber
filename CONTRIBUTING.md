@@ -19,7 +19,7 @@ Keep new business logic in `Tabber/Model/` free of AppKit so `Tools/test-unit.sh
 - **Structure & spelling:** One primary type per file with a concise `///` doc comment. Use US English in code, comments, and docs (the persisted key string `"switcher.showMinimised"` is kept only for backwards compatibility).
 - **Logging:** Use `Logger(category:)` from `Shared/Log.swift` (subsystem `com.picardas.Tabber`) with explicit `privacy:` on every interpolation—`.private` for app names, window titles, and user text; `.public` for counts, enums, and `NSError` domain/code. Never log window titles or third-party `localizedDescription`.
 - **Preferences:** Define keys in `PrefKey` (`<area>.<name>`) and defaults once in `PrefDefault`, registered at launch. Kill switches follow `switcher.disable<Feature>`.
-- **Swift Testing:** Write unit tests in `TabberTests/` (`import Testing`, `@Suite`, `@Test`, one `<Type>Tests.swift` per type with sentence-style names). Tests touching `UserDefaults` must use a unique ephemeral suite and clean up before returning.
+- **Swift Testing:** Write unit tests in `TabberTests/` (`import Testing`, `@Suite`, `@Test`, one `<Type>Tests.swift` per type with sentence-style names). Tests touching `UserDefaults` must use a `TestDefaults` suite (`TestSupport.swift`) and call `remove()` before returning; it lives in its own temporary folder, so nothing is left in Library/Preferences. Run with `KEEP_TEST_DEFAULTS=1` (`TEST_RUNNER_KEEP_TEST_DEFAULTS=1` for `Tools/test-app.sh`) to keep the suites and print their paths.
 
 ## Private APIs, Guards & Fixtures
 

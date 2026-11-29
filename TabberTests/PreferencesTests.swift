@@ -6,10 +6,9 @@ import Testing
 /// (`persistentDomain`), so registered defaults don't count as stored.
 @Suite struct PreferencesTests {
     private static func withSuite(_ body: (UserDefaults, String) -> Void) {
-        let name = "TabberTests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
-        body(defaults, name)
+        let suite = TestDefaults()
+        defer { suite.remove() }
+        body(suite.defaults, suite.name)
     }
 
     @Test func registeringDefaultsGivesTheShippedValues() {

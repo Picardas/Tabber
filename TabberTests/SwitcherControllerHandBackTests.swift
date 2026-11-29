@@ -27,7 +27,7 @@ import Testing
     var cancels = 0
     var gaveBack: [GuardLossPolicy.AfterGiveBack] = []
     var lost: [ShortcutStatus] = []
-    let suiteName = "TabberTests.HandBack.\(UUID().uuidString)"
+    let suite = TestDefaults()
     let hotKeys: HotKeys
     private(set) var controller: SwitcherController!
 
@@ -41,7 +41,7 @@ import Testing
             restoreWindowCycleHotKey: { _ in },
             layoutTranslators: { [] }))
         var dependencies = SwitcherController.Dependencies()
-        dependencies.defaults = UserDefaults(suiteName: suiteName)!
+        dependencies.defaults = suite.defaults
         dependencies.hotKeys = hotKeys
         dependencies.workspaceCenter = NotificationCenter()
         dependencies.defaultCenter = NotificationCenter()
@@ -111,7 +111,7 @@ import Testing
 
     func finish() {
         controller.tearDown()
-        UserDefaults.standard.removePersistentDomain(forName: suiteName)
+        suite.remove()
     }
 }
 
