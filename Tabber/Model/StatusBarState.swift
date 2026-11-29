@@ -12,7 +12,7 @@ nonisolated struct StatusBarState: Equatable, Sendable {
     var pauseAction: PauseAction
 
     init(showMenuBarIcon: Bool, status: ShortcutStatus, stopped: Bool = false) {
-        let paused = status == .switchedOff
+        let paused = status.isPaused
         self.isVisible = showMenuBarIcon && !stopped
         self.isPaused = paused
         self.appearsDisabled = paused

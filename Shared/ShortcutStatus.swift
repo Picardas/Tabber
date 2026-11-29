@@ -17,8 +17,19 @@ nonisolated enum ShortcutStatus: Equatable, Sendable {
     case unprotected
     /// Giving ⌘⇥ back to the system switcher (TabberGuard lost for good, or Pause) failed:
     /// turning it back on returned an error. So Tabber keeps answering ⌘⇥, without TabberGuard,
-    /// and tries again (`HandBack`, `HandBackRetry`); Try Again tries now.
-    case restoreFailed
+    /// and tries again (`HandBack`, `HandBackRetry`); Try Again tries now. `pausing`: the hand-back
+    /// is the user's Pause (ending `.switchedOff`), not a give-back.
+    case restoreFailed(pausing: Bool)
+
+    /// Whether the user's latest choice is Pause (Settings' Pause switching, the menu bar's Resume
+    /// Tabber): paused, or a Pause still handing ⌘⇥ back.
+    var isPaused: Bool {
+        switch self {
+        case .switchedOff: true
+        case let .restoreFailed(pausing): pausing
+        case .starting, .owned, .takenElsewhere, .untested, .safeMode, .unprotected: false
+        }
+    }
 
     /// Whether Settings offers a button: try again, or (switched off) turn it back on.
     var canRetry: Bool {
@@ -40,12 +51,13 @@ nonisolated enum ShortcutStatus: Equatable, Sendable {
 // MARK: - Coding
 
 /// On the Settings pipe: `{"case": "safeMode", "crashes": 2}`, `{"case": "untested", "major": 28}`,
-/// or just the case for the rest. A key the case doesn't have is refused.
+/// `{"case": "restoreFailed", "pausing": true}`, or just the case for the rest. A key the case doesn't have is refused.
 nonisolated extension ShortcutStatus: Codable {
     private enum CodingKeys: String, CodingKey, CaseIterable {
         case kind = "case"
         case crashes
         case major
+        case pausing
     }
 
     private enum Kind: String, Codable {
@@ -62,14 +74,16 @@ nonisolated extension ShortcutStatus: Codable {
         case .safeMode:
             try StrictKeys.check(decoder, allowed: [CodingKeys.kind.rawValue, CodingKeys.crashes.rawValue])
             self = .safeMode(crashes: try Self.count(container, .crashes))
-        case .starting, .owned, .takenElsewhere, .switchedOff, .unprotected, .restoreFailed:
+        case .restoreFailed:
+            try StrictKeys.check(decoder, allowed: [CodingKeys.kind.rawValue, CodingKeys.pausing.rawValue])
+            self = .restoreFailed(pausing: try container.decode(Bool.self, forKey: .pausing))
+        case .starting, .owned, .takenElsewhere, .switchedOff, .unprotected:
             try StrictKeys.check(decoder, allowed: [CodingKeys.kind.rawValue])
             switch kind {
             case .owned: self = .owned
             case .takenElsewhere: self = .takenElsewhere
             case .switchedOff: self = .switchedOff
             case .unprotected: self = .unprotected
-            case .restoreFailed: self = .restoreFailed
             default: self = .starting
             }
         }
@@ -83,7 +97,9 @@ nonisolated extension ShortcutStatus: Codable {
         case .takenElsewhere: try container.encode(Kind.takenElsewhere, forKey: .kind)
         case .switchedOff: try container.encode(Kind.switchedOff, forKey: .kind)
         case .unprotected: try container.encode(Kind.unprotected, forKey: .kind)
-        case .restoreFailed: try container.encode(Kind.restoreFailed, forKey: .kind)
+        case let .restoreFailed(pausing):
+            try container.encode(Kind.restoreFailed, forKey: .kind)
+            try container.encode(pausing, forKey: .pausing)
         case let .untested(major):
             try container.encode(Kind.untested, forKey: .kind)
             try container.encode(major, forKey: .major)

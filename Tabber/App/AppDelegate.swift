@@ -238,7 +238,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusBar?.stop()
         statusBar = nil
         if isOwner {
-            if switcher?.shortcut.status == .restoreFailed {
+            if case .restoreFailed? = switcher?.shortcut.status {
                 Self.log.notice("Quitting with ⌘⇥ possibly off; the next launch restores it")
             }
             NativeSwitcher.restore()

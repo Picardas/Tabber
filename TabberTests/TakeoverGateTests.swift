@@ -28,7 +28,8 @@ import Testing
         #expect(!ShortcutStatus.owned.canRetry)
         #expect(!ShortcutStatus.starting.canRetry)
         #expect(ShortcutStatus.unprotected.canRetry)
-        #expect(ShortcutStatus.restoreFailed.canRetry)
+        #expect(ShortcutStatus.restoreFailed(pausing: false).canRetry)
+        #expect(ShortcutStatus.restoreFailed(pausing: true).canRetry)
     }
 
     @Test func nothingIsSaidBeforeTheFirstAttemptOrWhileTabberHasTheShortcut() {
@@ -39,7 +40,8 @@ import Testing
         #expect(ShortcutStatus.untested(major: 28).hasMessage)
         #expect(ShortcutStatus.safeMode(crashes: 2).hasMessage)
         #expect(ShortcutStatus.unprotected.hasMessage)
-        #expect(ShortcutStatus.restoreFailed.hasMessage)
+        #expect(ShortcutStatus.restoreFailed(pausing: false).hasMessage)
+        #expect(ShortcutStatus.restoreFailed(pausing: true).hasMessage)
     }
 
     @Test func settingsAlwaysOpensOnFirstLaunch() {
@@ -49,7 +51,9 @@ import Testing
     @Test func settingsOpensWhenSomethingNeedsTheUser() {
         #expect(SettingsAutoOpen.shouldOpen(firstLaunch: false, status: .takenElsewhere, notifiedUntestedMajor: nil))
         #expect(SettingsAutoOpen.shouldOpen(firstLaunch: false, status: .safeMode(crashes: 2), notifiedUntestedMajor: nil))
-        #expect(SettingsAutoOpen.shouldOpen(firstLaunch: false, status: .restoreFailed, notifiedUntestedMajor: nil))
+        for pausing in [false, true] {
+            #expect(SettingsAutoOpen.shouldOpen(firstLaunch: false, status: .restoreFailed(pausing: pausing), notifiedUntestedMajor: nil))
+        }
     }
 
     @Test func settingsStaysClosedForTheUsersOwnChoiceOrWhenAllIsWell() {
@@ -67,5 +71,15 @@ import Testing
         #expect(SettingsAutoOpen.shouldOpen(firstLaunch: false, status: .untested(major: 28), notifiedUntestedMajor: nil))
         #expect(!SettingsAutoOpen.shouldOpen(firstLaunch: false, status: .untested(major: 28), notifiedUntestedMajor: 28))
         #expect(SettingsAutoOpen.shouldOpen(firstLaunch: false, status: .untested(major: 29), notifiedUntestedMajor: 28))
+    }
+
+    @Test func onlyAPauseOrAPauseStillHandingBackShowsAsPaused() {
+        #expect(ShortcutStatus.switchedOff.isPaused)
+        #expect(ShortcutStatus.restoreFailed(pausing: true).isPaused)
+        #expect(!ShortcutStatus.restoreFailed(pausing: false).isPaused)
+        for status: ShortcutStatus in [.starting, .owned, .takenElsewhere, .untested(major: 28),
+                                       .safeMode(crashes: 2), .unprotected] {
+            #expect(!status.isPaused, "\(status)")
+        }
     }
 }

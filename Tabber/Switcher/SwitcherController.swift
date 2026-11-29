@@ -590,14 +590,14 @@ final class SwitcherController: SessionHost {
                 pending.afterGiveBack = afterGiveBack
                 let delay = pending.retry.next()
                 pendingHandBack = pending
-                shortcut.status = .restoreFailed
+                shortcut.status = HandBack.failedStatus(final: final)
                 cancelHandBackRetry?()
                 cancelHandBackRetry = dependencies.scheduleHandBackRetry(delay) { [weak self] in
                     self?.handBackRetryFired()
                 }
             case .tellUser:
                 Self.log.error("Turning the system switcher back on failed; keeping ⌘⇥ until it works (no crash protection)")
-                onShortcutLost?(.restoreFailed)
+                onShortcutLost?(shortcut.status)
             }
         }
     }

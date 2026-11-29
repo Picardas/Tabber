@@ -46,7 +46,7 @@ import Testing
 
     @Test func aLaunchRestoreIsNeverRetriedWhileTabberHasTheShortcut() {
         // Owned: the marker is Tabber's own, and a restore would put both switchers on ⌘⇥.
-        for status: ShortcutStatus in [.starting, .owned, .restoreFailed] {
+        for status: ShortcutStatus in [.starting, .owned, .restoreFailed(pausing: false), .restoreFailed(pausing: true)] {
             #expect(!HandBack.retriesLaunchRestore(status: status), "\(status)")
         }
     }
@@ -123,6 +123,12 @@ import Testing
         #expect(ledger.takeOver() == nil)
         #expect(hotKeys.state == [false, false])
         #expect(ledger.hasMarker)
+    }
+
+    @Test func aPendingPauseSaysItsPausing() {
+        #expect(HandBack.failedStatus(final: .switchedOff) == .restoreFailed(pausing: true))
+        #expect(HandBack.failedStatus(final: .unprotected) == .restoreFailed(pausing: false))
+        #expect(HandBack.failedStatus(final: .takenElsewhere) == .restoreFailed(pausing: false))
     }
 
     @Test func resumeDuringAPendingHandBackTakesTheShortcutBack() {

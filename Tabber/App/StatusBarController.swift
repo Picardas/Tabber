@@ -4,7 +4,7 @@ import Foundation
 import Observation
 
 /// Optional menu bar status item, shown while `PrefKey.showMenuBarIcon` is on and synced
-/// with whether Tabber is paused (`ShortcutStatus.switchedOff`).
+/// with whether Tabber is paused (`ShortcutStatus.isPaused`).
 final class StatusBarController: NSObject, NSMenuDelegate {
     private let shortcut: ShortcutState
     private let defaults: UserDefaults

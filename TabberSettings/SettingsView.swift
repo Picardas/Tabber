@@ -154,7 +154,7 @@ struct SettingsView: View {
                        isOn: binding(.showMenuBarIcon))
                 Toggle(String(localized: "Pause switching", table: SettingsHost.table, bundle: SettingsHost.bundle,
                               comment: "Toggle: pause Tabber and return ⌘⇥ to macOS."),
-                       isOn: Binding(get: { shortcut == .switchedOff }, set: { model.setPaused($0) }))
+                       isOn: Binding(get: { shortcut.isPaused }, set: { model.setPaused($0) }))
                     .disabled(shortcut == .starting)
             }
             Section {

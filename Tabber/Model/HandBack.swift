@@ -40,6 +40,12 @@ nonisolated enum HandBack {
         sessionActive ? .afterSession : .now
     }
 
+    /// The status while a hand-back keeps ⌘⇥: a Pause's says so, so Settings and the menu bar show the
+    /// user's choice (`ShortcutStatus.isPaused`).
+    static func failedStatus(final: ShortcutStatus) -> ShortcutStatus {
+        .restoreFailed(pausing: final == .switchedOff)
+    }
+
     /// What asked for a start (`SwitcherController.start`), which decides what a start does while a
     /// hand-back is pending.
     enum Request: Equatable, Sendable {

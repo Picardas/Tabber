@@ -161,8 +161,8 @@ import Testing
         rig.loseTheGuard()
         // ⌘⇥ is still answered: by Tabber, as the system switcher wouldn't turn back on.
         #expect(rig.holdsHotKey)
-        #expect(rig.status == .restoreFailed)
-        #expect(rig.lost == [.restoreFailed])
+        #expect(rig.status == .restoreFailed(pausing: false))
+        #expect(rig.lost == [.restoreFailed(pausing: false)])
         #expect(rig.gaveBack.isEmpty)
         #expect(rig.guardStops == [false])
         #expect(rig.scheduled == [1])
@@ -178,7 +178,7 @@ import Testing
         rig.fireRetry()
         // Still failing: kept, with no second message.
         #expect(rig.holdsHotKey)
-        #expect(rig.lost == [.restoreFailed])
+        #expect(rig.lost == [.restoreFailed(pausing: false)])
         #expect(rig.scheduled == [1, 2])
         rig.fireRetry()
         #expect(!rig.holdsHotKey)
@@ -196,8 +196,8 @@ import Testing
         // The ready guard is left to restore on EOF, as a second try.
         #expect(rig.guardStops == [false])
         #expect(rig.holdsHotKey)
-        #expect(rig.status == .restoreFailed)
-        #expect(rig.lost == [.restoreFailed])
+        #expect(rig.status == .restoreFailed(pausing: true))
+        #expect(rig.lost == [.restoreFailed(pausing: true)])
         rig.fireRetry()
         #expect(!rig.holdsHotKey)
         #expect(rig.status == .switchedOff)
@@ -211,8 +211,8 @@ import Testing
         rig.restores = [stuck, stuck]
         rig.loseTheGuard()
         rig.controller.pause()
-        #expect(rig.status == .restoreFailed)
-        #expect(rig.lost == [.restoreFailed])
+        #expect(rig.status == .restoreFailed(pausing: true))
+        #expect(rig.lost == [.restoreFailed(pausing: false)])
         rig.fireRetry()
         #expect(rig.status == .switchedOff)
         #expect(!rig.holdsHotKey)
@@ -246,7 +246,7 @@ import Testing
         var answers: [ShortcutStatus] = []
         rig.controller.start { answers.append($0) }
         #expect(rig.guardStarts == 1)
-        #expect(answers == [.restoreFailed])
+        #expect(answers == [.restoreFailed(pausing: false)])
         #expect(rig.holdsHotKey)
         #expect(rig.restoreCalls == 2)
     }
@@ -286,7 +286,7 @@ import Testing
         rig.takeShortcut()
         rig.restores = [stuck]
         rig.controller.pause()
-        #expect(rig.status == .restoreFailed)
+        #expect(rig.status == .restoreFailed(pausing: true))
         var answers: [ShortcutStatus] = []
         rig.controller.start(request: .resume) { answers.append($0) }
         #expect(answers == [.owned])
@@ -318,7 +318,7 @@ import Testing
         #expect(rig.gaveBack.isEmpty)
         #expect(rig.guardStops.last == true)
         #expect(rig.restoreCalls == 2)
-        #expect(rig.lost == [.restoreFailed])
+        #expect(rig.lost == [.restoreFailed(pausing: true)])
     }
 
     @Test func aResumeWithoutTheGuardKeepsTheShortcutUntilTheRestoreWorks() {
@@ -330,9 +330,9 @@ import Testing
         rig.startReady = false
         var answers: [ShortcutStatus] = []
         rig.controller.start(request: .resume) { answers.append($0) }
-        #expect(answers == [.restoreFailed])
+        #expect(answers == [.restoreFailed(pausing: false)])
         #expect(rig.holdsHotKey)
-        #expect(rig.lost == [.restoreFailed, .restoreFailed])
+        #expect(rig.lost == [.restoreFailed(pausing: true), .restoreFailed(pausing: false)])
         // A fresh schedule.
         #expect(rig.scheduled == [1, 1])
         rig.fireRetry()
@@ -350,7 +350,7 @@ import Testing
         rig.disableWorks = false
         var answers: [ShortcutStatus] = []
         rig.controller.start(request: .resume) { answers.append($0) }
-        #expect(answers == [.restoreFailed])
+        #expect(answers == [.restoreFailed(pausing: false)])
         #expect(rig.holdsHotKey)
         rig.fireRetry()
         #expect(rig.status == .takenElsewhere)
@@ -367,13 +367,25 @@ import Testing
         var answers: [ShortcutStatus] = []
         // Not blocked: the stronger case, which doesn't rely on the pref that blocks it in the app.
         rig.controller.start(blocked: nil, request: .tryAgain) { answers.append($0) }
-        #expect(answers == [.restoreFailed])
+        #expect(answers == [.restoreFailed(pausing: true)])
         #expect(rig.guardStarts == 1)
         #expect(rig.restoreCalls == 2)
         #expect(rig.scheduled == [1, 1])
         rig.fireRetry()
         #expect(rig.status == .switchedOff)
         #expect(!rig.holdsHotKey)
+    }
+
+    @Test func aPauseStillHandingBackShowsAsPausedUntilResumed() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck]
+        rig.controller.pause()
+        #expect(rig.status.isPaused)
+        rig.controller.start(request: .resume) { _ in }
+        #expect(!rig.status.isPaused)
+        #expect(rig.status == .owned)
     }
 
     @Test func aResumeDuringAPendingGiveBackTakesTheShortcutBack() {
@@ -409,12 +421,12 @@ import Testing
         #expect(rig.holdsHotKey)
         #expect(answers.isEmpty)
         rig.controller.pause()
-        #expect(rig.status == .restoreFailed)
+        #expect(rig.status == .restoreFailed(pausing: true))
         #expect(rig.lost.count == 2)
         #expect(rig.guardStops.last == false)
         rig.releaseGuardStart()
         #expect(answers.isEmpty)
-        #expect(rig.status == .restoreFailed)
+        #expect(rig.status == .restoreFailed(pausing: true))
         #expect(rig.disables == 1)
         rig.fireRetry()
         #expect(rig.status == .switchedOff)
