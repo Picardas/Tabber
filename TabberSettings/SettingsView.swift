@@ -204,7 +204,7 @@ struct SettingsView: View {
         case .restoreFailed:
             String(localized: "The macOS app switcher couldn’t be turned back on, so Tabber keeps handling ⌘⇥ for now, without its crash protection.",
                    table: SettingsHost.table, bundle: SettingsHost.bundle,
-                   comment: "Warning in Settings: Tabber tried to give ⌘⇥ back to macOS (its crash protection kept failing, or Pause) but turning the macOS switcher back on failed. Tabber keeps answering ⌘⇥ and retries by itself; Try Again retries now.")
+                   comment: "Warning in Settings: Tabber tried to give ⌘⇥ back to macOS (its crash protection kept failing, or Pause) but turning the macOS switcher back on failed. Tabber keeps answering ⌘⇥ and retries by itself; Try Again retries now after a Pause, or restarts the crash protection after a give-back.")
         case .unprotected:
             String(localized: "Tabber couldn’t start its crash protection, so ⌘⇥ uses the macOS app switcher for now.",
                    table: SettingsHost.table, bundle: SettingsHost.bundle,

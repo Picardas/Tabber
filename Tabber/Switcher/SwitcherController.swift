@@ -416,7 +416,7 @@ final class SwitcherController: SessionHost {
         // runs over that, unless the user resumes (`HandBack.start`), and the start is a try at
         // finishing it instead.
         if let pending = pendingHandBack {
-            switch HandBack.start(request: request, blocked: blocked != nil) {
+            switch HandBack.start(pausing: pending.final == .switchedOff, request: request, blocked: blocked != nil) {
             case .retryRestore:
                 retryHandBack()
                 return completion(shortcut.status)

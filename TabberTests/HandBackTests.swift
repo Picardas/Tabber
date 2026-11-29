@@ -132,20 +132,30 @@ import Testing
     }
 
     @Test func resumeDuringAPendingHandBackTakesTheShortcutBack() {
-        #expect(HandBack.start(request: .resume, blocked: false) == .takeOver)
+        for pausing in [false, true] {
+            #expect(HandBack.start(pausing: pausing, request: .resume, blocked: false) == .takeOver)
+        }
     }
 
-    @Test func tryAgainDuringAPendingHandBackRetriesTheRestore() {
-        #expect(HandBack.start(request: .tryAgain, blocked: false) == .retryRestore)
+    @Test func tryAgainDuringAPendingPauseRetriesTheRestore() {
+        #expect(HandBack.start(pausing: true, request: .tryAgain, blocked: false) == .retryRestore)
+    }
+
+    @Test func tryAgainDuringAPendingGiveBackTakesTheShortcutBack() {
+        #expect(HandBack.start(pausing: false, request: .tryAgain, blocked: false) == .takeOver)
     }
 
     @Test func aStartTabberScheduledNeverTakesOverAPendingHandBack() {
-        #expect(HandBack.start(request: .automatic, blocked: false) == .retryRestore)
+        for pausing in [false, true] {
+            #expect(HandBack.start(pausing: pausing, request: .automatic, blocked: false) == .retryRestore)
+        }
     }
 
     @Test func aBlockedStartLetsAPendingHandBackGoOn() {
-        for request in [HandBack.Request.resume, .tryAgain, .automatic] {
-            #expect(HandBack.start(request: request, blocked: true) == .retryRestore)
+        for pausing in [false, true] {
+            for request in [HandBack.Request.resume, .tryAgain, .automatic] {
+                #expect(HandBack.start(pausing: pausing, request: request, blocked: true) == .retryRestore)
+            }
         }
     }
 }

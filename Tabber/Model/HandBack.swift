@@ -70,11 +70,14 @@ nonisolated enum HandBack {
 
     /// Only the user's Resume takes ⌘⇥ over a pending hand-back; nothing Tabber schedules does, and
     /// neither does a start that `TakeoverGate` blocks.
-    static func start(request: Request, blocked: Bool) -> PendingStart {
+    static func start(pausing: Bool, request: Request, blocked: Bool) -> PendingStart {
         guard !blocked else { return .retryRestore }
         switch request {
         case .resume: return .takeOver
-        case .tryAgain, .automatic: return .retryRestore
+        // A Pause stands until Resume; a give-back was Tabber's own, and Try Again restarts the crash
+        // protection it lost, as it would once the give-back was done.
+        case .tryAgain: return pausing ? .retryRestore : .takeOver
+        case .automatic: return .retryRestore
         }
     }
 

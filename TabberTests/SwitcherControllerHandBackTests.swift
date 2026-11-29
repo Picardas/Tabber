@@ -219,7 +219,7 @@ import Testing
         #expect(rig.gaveBack.isEmpty)
     }
 
-    @Test func tryAgainRetriesTheHandBackNow() {
+    @Test func retryingTheHandBackNowStartsTheScheduleOver() {
         let rig = HandBackRig()
         defer { rig.finish() }
         rig.takeShortcut()
@@ -406,6 +406,23 @@ import Testing
         rig.fireRetry()
         #expect(rig.status == .owned)
         #expect(rig.gaveBack.isEmpty)
+    }
+
+    @Test func tryAgainDuringAPendingGiveBackTakesTheShortcutBack() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.lossesUsedUp = true
+        rig.restores = [stuck]
+        rig.loseTheGuard()
+        // As `retakeShortcut`'s `resetLosses()`.
+        rig.lossesUsedUp = false
+        var answers: [ShortcutStatus] = []
+        rig.controller.start(request: .tryAgain) { answers.append($0) }
+        #expect(answers == [.owned])
+        #expect(rig.status == .owned)
+        #expect(rig.gaveBack.isEmpty)
+        #expect(rig.guardStarts == 2)
     }
 
     @Test func pausingDuringAResumedStartEndsPaused() {
