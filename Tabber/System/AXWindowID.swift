@@ -9,8 +9,9 @@ import Synchronization
 /// than by frame alone. Read-only. What it reports is used only once `AXWindowIDCheck` has
 /// accepted it.
 ///
-/// Guards: `AXWindowIDGate` major-version check, runtime `dlsym` lookup, `switcher.disableAXWindowID`
-/// kill switch, caller deadline before each call, and `.cannotComplete` treated as a stall. Status
+/// Guards: the `switcher.disableAXWindowID` kill switch, then the `AXWindowIDGate` major-version check,
+/// then the runtime `dlsym` lookup, made only past those two (`PrivateAPIGate.order`); then the
+/// caller's deadline before each call, and `.cannotComplete` treated as a stall. Status
 /// changes and the launch's first call (`AXError` at info) are logged under category `AXWindowID`.
 nonisolated enum AXWindowID {
     private typealias GetWindow = @convention(c) (AXUIElement, UnsafeMutablePointer<CGWindowID>) -> AXError

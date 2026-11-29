@@ -8,10 +8,10 @@ import Foundation
 /// and `SLSWindowIteratorGetTags`), for `WindowSpaces`'
 /// second stage. Read-only: it never sets a tag, and never orders, moves or raises a window.
 ///
-/// Guards: macOS majors outside `WindowTagsGate` aren't tried; the symbols are looked up once
-/// at run time, and any missing one turns the tags off; the kill switch
-/// `switcher.disableWindowTags` is checked at each read; the query's result and the iterator
-/// are type-checked by their Core Foundation type's name before use (a mismatch is logged with the name seen), and both are released
+/// Guards, in order (`PrivateAPIGate.order`): the kill switch `switcher.disableWindowTags`, checked
+/// at each read; then macOS majors outside `WindowTagsGate`, which aren't tried; then the symbols,
+/// looked up once at run time and only past those two, any missing one turning the tags off. The
+/// query's result and the iterator are type-checked by their Core Foundation type's name before use (a mismatch is logged with the name seen), and both are released
 /// (`WindowTags.batchRead`).
 nonisolated extension WindowTags {
     /// The batched read's calls, looked up once; nil when any is missing on this macOS.

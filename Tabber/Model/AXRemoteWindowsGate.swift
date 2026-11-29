@@ -20,17 +20,18 @@ nonisolated enum AXRemoteWindowsGate {
     }
 
     /// The kill switch, the gate and the symbol (`PrivateAPIGate.order`), then the window IDs and
-    /// the run's health, in that order.
-    static func status(osMajor: Int, isDisabled: Bool, hasSymbol: Bool, windowIDs: Bool,
-                       foundNone: Bool) -> Status {
+    /// the run's health, in that order. The symbol and the window IDs are asked only once
+    /// everything before them has passed.
+    static func status(osMajor: Int, isDisabled: Bool, hasSymbol: @autoclosure () -> Bool,
+                       windowIDs: @autoclosure () -> Bool, foundNone: Bool) -> Status {
         switch PrivateAPIGate.order(killSwitch: isDisabled, osSupported: isSupported(osMajor: osMajor),
-                                    symbol: hasSymbol) {
+                                    symbol: hasSymbol()) {
         case nil: break
         case .disabled: return .disabled
         case .untestedMacOS: return .untestedMacOS
         case .missingSymbol: return .missingSymbol
         }
-        guard windowIDs else { return .noWindowIDs }
+        guard windowIDs() else { return .noWindowIDs }
         return foundNone ? .noneFound : .available
     }
 }

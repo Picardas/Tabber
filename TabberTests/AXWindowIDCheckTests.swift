@@ -245,4 +245,21 @@ private func context(_ windows: [WindowInfo], extra: [pid_t: Set<CGWindowID>] = 
         #expect(AXWindowIDGate.status(osMajor: 28, isDisabled: true, hasSymbol: false) == .disabled)
         #expect(AXWindowIDGate.status(osMajor: 28, isDisabled: false, hasSymbol: false) == .untestedMacOS)
     }
+
+    @Test func theSymbolIsLookedUpOnlyPastTheKillSwitchAndTheGate() {
+        var asked = 0
+        func lookUp() -> Bool {
+            asked += 1
+            return true
+        }
+        // Called outside `#expect`, which evaluates a call's arguments itself to show them.
+        let untested = AXWindowIDGate.status(osMajor: 28, isDisabled: false, hasSymbol: lookUp())
+        let disabled = AXWindowIDGate.status(osMajor: 27, isDisabled: true, hasSymbol: lookUp())
+        #expect(untested == .untestedMacOS)
+        #expect(disabled == .disabled)
+        #expect(asked == 0)
+        let available = AXWindowIDGate.status(osMajor: 27, isDisabled: false, hasSymbol: lookUp())
+        #expect(available == .available)
+        #expect(asked == 1)
+    }
 }

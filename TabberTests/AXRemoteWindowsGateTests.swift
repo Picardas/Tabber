@@ -22,6 +22,38 @@ import Testing
         #expect(status(ids: false, none: true) == .noWindowIDs)
         #expect(status(none: true) == .noneFound)
     }
+
+    @Test func theSymbolAndTheWindowIDsAreAskedOnlyInOrder() {
+        var symbolAsked = 0
+        var idsAsked = 0
+        func symbol(_ found: Bool) -> Bool {
+            symbolAsked += 1
+            return found
+        }
+        func ids() -> Bool {
+            idsAsked += 1
+            return true
+        }
+        // Called outside `#expect`, which evaluates a call's arguments itself to show them.
+        let disabled = AXRemoteWindowsGate.status(osMajor: 27, isDisabled: true, hasSymbol: symbol(true),
+                                                  windowIDs: ids(), foundNone: false)
+        let untested = AXRemoteWindowsGate.status(osMajor: 28, isDisabled: false, hasSymbol: symbol(true),
+                                                  windowIDs: ids(), foundNone: false)
+        #expect(disabled == .disabled)
+        #expect(untested == .untestedMacOS)
+        #expect(symbolAsked == 0)
+        #expect(idsAsked == 0)
+        let missing = AXRemoteWindowsGate.status(osMajor: 27, isDisabled: false, hasSymbol: symbol(false),
+                                                 windowIDs: ids(), foundNone: false)
+        #expect(missing == .missingSymbol)
+        #expect(symbolAsked == 1)
+        #expect(idsAsked == 0)
+        let available = AXRemoteWindowsGate.status(osMajor: 27, isDisabled: false, hasSymbol: symbol(true),
+                                                   windowIDs: ids(), foundNone: false)
+        #expect(available == .available)
+        #expect(symbolAsked == 2)
+        #expect(idsAsked == 1)
+    }
 }
 
 /// `sweepEnded`, outside `#expect` (its macro can't take a mutating call).

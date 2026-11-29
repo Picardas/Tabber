@@ -10,8 +10,9 @@ import Synchronization
 /// raised, unminimized and closed. Read-only but for those actions, which only ever go to an
 /// element whose window ID is re-read and matches (`WindowDetails.find`).
 ///
-/// Guards (`AXRemoteWindowsGate`): macOS 27 only, runtime `dlsym` lookup, `switcher.disableAXRemoteWindows`,
-/// `AXWindowID` availability, and `RemoteWindowsHealth`. Logs status changes and the launch's first probe
+/// Guards (`AXRemoteWindowsGate`), in order: `switcher.disableAXRemoteWindows`, macOS 27 only, the runtime
+/// `dlsym` lookup (made only past those two, `PrivateAPIGate.order`), `AXWindowID` availability, and
+/// `RemoteWindowsHealth`. Logs status changes and the launch's first probe
 /// (`AXError` at info) under category `AXRemoteElement`.
 nonisolated enum AXRemoteElement {
     private typealias Create = @convention(c) (CFData) -> Unmanaged<AXUIElement>?

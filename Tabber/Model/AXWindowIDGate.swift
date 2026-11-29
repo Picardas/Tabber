@@ -12,10 +12,10 @@ nonisolated enum AXWindowIDGate {
     }
 
     /// The kill switch (`switcher.disableAXWindowID`), the gate and the symbol, in that order
-    /// (`PrivateAPIGate.order`).
-    static func status(osMajor: Int, isDisabled: Bool, hasSymbol: Bool) -> Status {
+    /// (`PrivateAPIGate.order`). The symbol is asked only past the other two.
+    static func status(osMajor: Int, isDisabled: Bool, hasSymbol: @autoclosure () -> Bool) -> Status {
         switch PrivateAPIGate.order(killSwitch: isDisabled, osSupported: isSupported(osMajor: osMajor),
-                                    symbol: hasSymbol) {
+                                    symbol: hasSymbol()) {
         case nil: .available
         case .disabled: .disabled
         case .untestedMacOS: .untestedMacOS

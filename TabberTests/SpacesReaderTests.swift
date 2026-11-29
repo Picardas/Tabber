@@ -566,4 +566,21 @@ private let everyTag: [CGWindowID: [UInt64?]] = [
         #expect(WindowTagsGate.status(osMajor: 28, isDisabled: true, hasSymbol: false) == .disabled)
         #expect(WindowTagsGate.status(osMajor: 28, isDisabled: false, hasSymbol: false) == .untestedMacOS)
     }
+
+    @Test func theSymbolsAreLookedUpOnlyPastTheKillSwitchAndTheGate() {
+        var asked = 0
+        func lookUp() -> Bool {
+            asked += 1
+            return true
+        }
+        // Called outside `#expect`, which evaluates a call's arguments itself to show them.
+        let untested = WindowTagsGate.status(osMajor: 28, isDisabled: false, hasSymbol: lookUp())
+        let disabled = WindowTagsGate.status(osMajor: 27, isDisabled: true, hasSymbol: lookUp())
+        #expect(untested == .untestedMacOS)
+        #expect(disabled == .disabled)
+        #expect(asked == 0)
+        let available = WindowTagsGate.status(osMajor: 27, isDisabled: false, hasSymbol: lookUp())
+        #expect(available == .available)
+        #expect(asked == 1)
+    }
 }
