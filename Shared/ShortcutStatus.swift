@@ -10,7 +10,7 @@ nonisolated enum ShortcutStatus: Equatable, Sendable {
     case switchedOff
     /// The system hot-key numbers for ⌘⇥ were checked only on these macOS versions.
     case untested(major: Int)
-    /// Tabber stopped unexpectedly this many times in a few minutes.
+    /// Tabber stopped unexpectedly this many times within 10 minutes (`LaunchGuard.window`).
     case safeMode(crashes: Int)
     /// TabberGuard, which gives ⌘⇥ back if Tabber crashes, didn't start, so ⌘⇥ was
     /// left to the system switcher. Tried again a few times (`UnprotectedRetry`).

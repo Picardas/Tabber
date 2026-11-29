@@ -7,8 +7,9 @@ import Foundation
 ///
 /// Some keys are only swallowed: the native switcher keeps ⌘↑/⌘↓ (in icons mode;
 /// in Windows list mode they move selection up and down) and ⌘M from the app in
-/// front, so they do nothing here either. W closes the selected window in the
-/// all-windows mode and is swallowed otherwise.
+/// front, so they do nothing here either. W is taken in every mode: it closes the
+/// selected window in the all-windows mode, and `SwitcherState` ignores it on an
+/// app's item (every item in the per-app mode).
 ///
 /// The configurable backward shortcut (`BackwardShortcut`, defaulting to ⌘` only — key code 50)
 /// steps backward, as ⇧⇥ does: taken as a session key, it no longer reaches the app in front,

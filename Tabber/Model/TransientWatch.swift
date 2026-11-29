@@ -35,7 +35,7 @@ nonisolated struct TransientWatch: Sendable, Equatable {
     /// deadline (`nextPoll`) are the same value.
     private(set) var nextPollAt: TimeInterval?
     private(set) var refreshes = 0
-    /// When a read is due regardless of the windows (`recheck`).
+    /// When a read is due regardless of the windows (`recheckDelay` after an app lost every item).
     private(set) var recheckAt: TimeInterval?
 
     init(windows: Set<CGWindowID> = []) {

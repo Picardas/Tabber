@@ -10,6 +10,7 @@ import Foundation
 /// - W: one of the window's app (a save sheet).
 /// Pure, so every case is unit-tested; `SwitcherController` applies it.
 nonisolated struct ActivationAllowance: Sendable, Equatable {
+    /// How long an activation H, Q or W caused is let through.
     static let duration: Duration = .seconds(2)
 
     /// What one allowance lets through.

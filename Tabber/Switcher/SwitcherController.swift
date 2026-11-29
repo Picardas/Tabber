@@ -22,7 +22,6 @@ final class SwitcherController: SessionHost {
     private static let openReadBudget: Duration = .milliseconds(60)
     /// Floor for the Accessibility read budget on the initial ⌘⇥ read.
     private static let minimumDetailsBudget: Duration = .milliseconds(20)
-    /// How long an activation Tabber caused (hiding or quitting from the switcher) is let through.
 
     /// External dependencies injected for testing without touching live Carbon hot keys,
     /// CGS symbolic hot keys, `TabberGuard`, `UserDefaults.standard`, or live system reads.

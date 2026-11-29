@@ -102,8 +102,7 @@ nonisolated enum RemoteWindowScan {
     /// Checks `unexplained` (an app's windows in a shown list of a space that isn't current,
     /// which AXWindows lacks) against the windows with a `kept` element, and says whether a sweep is
     /// needed: when some have none, unless a finished sweep was already for them all. A window
-    /// AXWindows listed has a kept element from then on, so it's never swept for (1.1's
-    /// `noteListed` is gone with the learned IDs).
+    /// AXWindows listed has a kept element from then on, so it's never swept for.
     static func plan(_ state: inout State, unexplained: Set<CGWindowID>, kept: Set<CGWindowID>) -> Bool {
         let missing = unexplained.subtracting(kept)
         guard !missing.isEmpty else { return false }
