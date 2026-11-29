@@ -27,7 +27,8 @@ nonisolated protocol GuardLauncher: Sendable {
 }
 
 /// The state machine behind `ShortcutGuard`: starts TabberGuard, which gives ⌘⇥ back to macOS
-/// if Tabber dies without quitting, restarts it after a loss a few times a run, and ends it.
+/// if Tabber dies without quitting, restarts it after a loss, and ends it. Its third unexpected
+/// exit in a run isn't restarted: from then on nothing launches until `resetLosses()` (Try Again).
 ///
 /// Plain Foundation, with the process launch, the launch queue and the hop to the main thread
 /// injected, so the unit tests can drive every order of events. Starting can take seconds
@@ -39,7 +40,7 @@ final class GuardSupervisor {
 
     /// What the owner logs.
     enum Event: Equatable, Sendable {
-        /// The restarts are used up: ⌘⇥ isn't protected against a crash for this run.
+        /// The losses are used up (`lossLimit`): ⌘⇥ stays with macOS until Try Again.
         case restartsUsedUp
         /// Stopped without Tabber's own restore having worked: the helper's EOF restores.
         case leavingRestoreToHelper
@@ -47,8 +48,9 @@ final class GuardSupervisor {
         case endedUnexpectedly(status: Int32)
     }
 
-    /// Restarts after a loss per run (`restartAfterLoss`).
-    static let restartLimit = 3
+    /// Unexpected exits of a ready helper per run. The one that reaches it isn't restarted, and no
+    /// helper is launched again (so ⌘⇥ stays with macOS) until `resetLosses()`.
+    static let lossLimit = 3
     /// How long the helper has to say it's ready: a cold launch at login can be slow.
     nonisolated static let defaultReadyWait: Duration = .seconds(2)
 
@@ -66,8 +68,9 @@ final class GuardSupervisor {
     private var launches = 0
     /// Set by `stop`: the helper ending now is expected, not a loss.
     private var quitting = false
-    /// Restarts after a loss so far this run (`restartAfterLoss`).
-    private var restarts = 0
+    /// Unexpected exits of a ready helper so far this run. Helpers that never said ready, or that
+    /// ended after `stop`, don't count.
+    private(set) var losses = 0
     /// A start is under way on `launchQueue`.
     private var launching = false
     /// Who hears how the start under way ends. A later `start` replaces it, and
@@ -93,10 +96,19 @@ final class GuardSupervisor {
     /// A helper is running and said it's ready.
     var isReady: Bool { helper != nil }
 
+    /// `lossLimit` helpers ended unexpectedly this run: nothing is launched until `resetLosses()`.
+    var lossesUsedUp: Bool { losses >= Self.lossLimit }
+
+    /// The user chose to try again (Settings' Try Again, or Resume): the losses start over.
+    func resetLosses() {
+        losses = 0
+    }
+
     /// Starts the helper if it isn't running, and calls `completion` on the main
     /// thread, once, with whether it's running and ready; never if a later `start`
-    /// or a `stop` comes first.
+    /// or a `stop` comes first. Once the losses are used up it launches nothing and answers false.
     func start(completion: @escaping @MainActor (Bool) -> Void) {
+        guard !lossesUsedUp else { return refuse(completion) }
         quitting = false
         abandoned = nil
         waiting = completion
@@ -123,21 +135,21 @@ final class GuardSupervisor {
         }
     }
 
-    /// Restarts after `onLost`, `restartLimit` times at most per run; past that `completion`
+    /// Restarts after `onLost`, unless that loss used the losses up (`lossLimit`): then `completion`
     /// gets false without a launch. Either way it's called later on the main thread, never
     /// before this returns, so callers see one order (as `start` does); and never if a later
     /// `start` or a `stop` comes first.
     func restartAfterLoss(completion: @escaping @MainActor (Bool) -> Void) {
-        guard restarts < Self.restartLimit else {
-            onEvent?(.restartsUsedUp)
-            // Like a start, it replaces any earlier completion; it launches nothing, so it leaves
-            // the rest (a stopped launch still under way, say) as it is.
-            waiting = completion
-            toMain { [weak self] in MainActor.assumeIsolated { self?.deliver(false) } }
-            return
-        }
-        restarts += 1
         start(completion: completion)
+    }
+
+    /// The losses are used up: `completion` gets false later on the main thread, with no launch.
+    private func refuse(_ completion: @escaping @MainActor (Bool) -> Void) {
+        onEvent?(.restartsUsedUp)
+        // Like a start, it replaces any earlier completion; it launches nothing, so it leaves
+        // the rest (a stopped launch still under way, say) as it is.
+        waiting = completion
+        toMain { [weak self] in MainActor.assumeIsolated { self?.deliver(false) } }
     }
 
     private func launched(_ launched: (any GuardHelper)?, launch: Int) {
@@ -216,6 +228,7 @@ final class GuardSupervisor {
         self.helper = nil
         helper.end(sendingQuit: false)
         guard !quitting else { return }
+        losses += 1
         onEvent?(.endedUnexpectedly(status: status))
         onLost?()
     }

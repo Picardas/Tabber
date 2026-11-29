@@ -31,7 +31,7 @@ final class ShortcutGuard {
         supervisor.onEvent = { event in
             switch event {
             case .restartsUsedUp:
-                Self.log.error("TabberGuard keeps ending; ⌘⇥ isn't protected against a crash for this run")
+                Self.log.error("TabberGuard ended unexpectedly \(GuardSupervisor.lossLimit, privacy: .public) times; ⌘⇥ stays with macOS until Try Again")
             case .leavingRestoreToHelper:
                 Self.log.error("⌘⇥ may still be off; leaving the restore to TabberGuard")
             case let .endedUnexpectedly(status):
@@ -49,6 +49,15 @@ final class ShortcutGuard {
     /// A helper is running and said it's ready.
     var isReady: Bool { supervisor.isReady }
 
+    /// TabberGuard ended unexpectedly `GuardSupervisor.lossLimit` times this run: nothing is
+    /// started again until `resetLosses()`.
+    var lossesUsedUp: Bool { supervisor.lossesUsedUp }
+
+    /// The user chose to try again (Try Again, Resume): the losses start over.
+    func resetLosses() {
+        supervisor.resetLosses()
+    }
+
     /// Starts the helper if it isn't running, and calls `completion` on the main
     /// thread, once, with whether it's running and ready; never if a later `start`
     /// or a `stop` comes first.
@@ -56,8 +65,8 @@ final class ShortcutGuard {
         supervisor.start(completion: completion)
     }
 
-    /// Restarts after `onLost`, a few times at most per run; past that `completion`
-    /// is called at once with false.
+    /// Restarts after `onLost`, unless the losses are used up (`GuardSupervisor.lossLimit`);
+    /// then `completion` gets false, later on the main thread.
     func restartAfterLoss(completion: @escaping @MainActor (Bool) -> Void) {
         supervisor.restartAfterLoss(completion: completion)
     }

@@ -96,6 +96,7 @@ final class SwitcherController: SessionHost {
             NativeSwitcher.setWindowCycleGuard($0, isGuarded: $1)
         }
         var guardIsReady: (() -> Bool)? = nil
+        var guardLossesUsedUp: (() -> Bool)? = nil
         var guardStart: ((@escaping @MainActor (Bool) -> Void) -> Void)? = nil
         var guardRestartAfterLoss: ((@escaping @MainActor (Bool) -> Void) -> Void)? = nil
         var guardStop: ((_ restored: Bool?) -> Void)? = nil
@@ -136,8 +137,9 @@ final class SwitcherController: SessionHost {
     /// Gives ⌘⇥ back to macOS if Tabber dies without quitting.
     let shortcutGuard = ShortcutGuard()
     /// Called when Tabber gives ⌘⇥ back to the system switcher by itself (TabberGuard can't
-    /// be kept running), so its owner retries and tells the user as after a failed start.
-    var onGaveBack: (@MainActor () -> Void)?
+    /// be kept running), with what its owner does next (`GuardLossPolicy.afterGiveBack`): retry
+    /// as after a failed start, or, once the losses are used up, leave ⌘⇥ with macOS and say so.
+    var onGaveBack: (@MainActor (GuardLossPolicy.AfterGiveBack) -> Void)?
     /// Called when ⌘⇥ turns out to be someone else's after Tabber had it (a reassert failed), with the
     /// new status, so its owner opens Settings to say so.
     var onShortcutLost: (@MainActor (ShortcutStatus) -> Void)?
@@ -329,6 +331,10 @@ final class SwitcherController: SessionHost {
         dependencies.guardIsReady?() ?? shortcutGuard.isReady
     }
 
+    private var isGuardLossesUsedUp: Bool {
+        dependencies.guardLossesUsedUp?() ?? shortcutGuard.lossesUsedUp
+    }
+
     private func startGuard(_ completion: @escaping @MainActor (Bool) -> Void) {
         if let guardStart = dependencies.guardStart {
             guardStart(completion)
@@ -482,7 +488,7 @@ final class SwitcherController: SessionHost {
         return succeeded
     }
 
-    /// The helper can't be kept running (its restarts are used up, or it isn't ready):
+    /// The helper can't be kept running (its losses are used up, or a restart isn't ready):
     /// ⌘⇥ goes back to the system switcher, as a crash would otherwise leave none.
     func giveBack() {
         Self.log.error("Giving ⌘⇥ back to the system switcher: TabberGuard can't be kept running")
@@ -491,7 +497,7 @@ final class SwitcherController: SessionHost {
         hotKeys.unregisterSwitcher()
         stopGuard(restored: dependencies.restoreNativeSwitcher())
         shortcut.status = .unprotected
-        onGaveBack?()
+        onGaveBack?(GuardLossPolicy.afterGiveBack(lossesUsedUp: isGuardLossesUsedUp))
     }
 
     /// Pauses or resumes Tabber's ⌘⇥ takeover.

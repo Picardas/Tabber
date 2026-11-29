@@ -53,8 +53,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switcher.shortcut.retry = { [weak self] in self?.retakeShortcut() }
         switcher.shortcut.setPaused = { [weak self] in self?.setPaused($0) }
         switcher.onOpenSettings = { [weak self] in self?.settings?.show() }
-        // Losing TabberGuard for good is treated like a start without it: retried, then said.
-        switcher.onGaveBack = { [weak self] in self?.started(.unprotected) }
+        // ⌘⇥ given back because TabberGuard couldn't be kept running: a restart that wasn't ready is
+        // retried like a start without it; once it ended unexpectedly three times, ⌘⇥ stays with macOS.
+        switcher.onGaveBack = { [weak self] in self?.gaveBack($0) }
         // ⌘⇥ taken back by something else after Tabber had it: Settings says so, with Try Again.
         switcher.onShortcutLost = { [weak self] _ in self?.openSettingsIfNeeded(firstLaunch: false) }
         statusBar = StatusBarController(
@@ -113,6 +114,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settings?.show()
         case .done:
             break
+        }
+    }
+
+    /// After the switcher gave ⌘⇥ back by itself: retried on `UnprotectedRetry`'s schedule, or, once
+    /// TabberGuard's losses are used up, no retry until Try Again, and Settings says so, once.
+    private func gaveBack(_ next: GuardLossPolicy.AfterGiveBack) {
+        switch next {
+        case .retry:
+            started(.unprotected)
+        case .tellUser:
+            guard !terminating else { return }
+            pendingRetry?.cancel()
+            pendingRetry = nil
+            if unprotectedRetry.giveUp() == .tellUser { settings?.show() }
         }
     }
 
@@ -181,7 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Settings' button. From safe mode the user accepts the risk, so the crash count
     /// starts over; switched off, it turns the takeover back on.
-    /// Any scheduled retry gives way to it, and the retries start over.
+    /// Any scheduled retry gives way to it, and the retries and TabberGuard's losses start over.
     private func retakeShortcut() {
         guard let switcher, !terminating else { return }
         switch switcher.shortcut.status {
@@ -192,6 +207,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pendingRetry?.cancel()
         pendingRetry = nil
         unprotectedRetry.reset()
+        switcher.shortcutGuard.resetLosses()
         switcher.start(blocked: takeoverBlock(launch: .normal)) { [weak self] in self?.started($0) }
     }
 

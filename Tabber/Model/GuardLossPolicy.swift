@@ -6,7 +6,8 @@ import Foundation
 /// A lost helper may already have turned the system switcher back on (as if Tabber had died).
 /// It's restarted (`GuardSupervisor.restartAfterLoss`), and ⌘⇥ is taken back only once the new
 /// one is ready; meanwhile a ⌘⇥ is left to the system switcher if it's on, so the two never both
-/// answer. When the restarts are used up, ⌘⇥ goes back to the system switcher.
+/// answer. When the losses are used up (`GuardSupervisor.lossLimit`), ⌘⇥ goes back to the system
+/// switcher and stays there until Try Again.
 nonisolated enum GuardLossPolicy {
     /// What to do when the running helper ends unexpectedly.
     enum Loss: Equatable, Sendable {
@@ -37,6 +38,19 @@ nonisolated enum GuardLossPolicy {
     static func restarted(ownsShortcut: Bool, ready: Bool) -> Restarted {
         guard ownsShortcut else { return .ignore }
         return ready ? .reassert : .giveBack
+    }
+
+    /// What the owner does once ⌘⇥ was given back (`SwitcherController.giveBack`).
+    enum AfterGiveBack: Equatable, Sendable {
+        /// A restart wasn't ready: as after a start without TabberGuard (`UnprotectedRetry`).
+        case retry
+        /// `GuardSupervisor.lossLimit` unexpected exits this run: ⌘⇥ stays with macOS, and Settings
+        /// says so, with Try Again.
+        case tellUser
+    }
+
+    static func afterGiveBack(lossesUsedUp: Bool) -> AfterGiveBack {
+        lossesUsedUp ? .tellUser : .retry
     }
 
     /// What a ⌘⇥ press does about the system switcher before opening.

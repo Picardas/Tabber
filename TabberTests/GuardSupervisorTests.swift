@@ -310,21 +310,24 @@ nonisolated final class FakeGuardLauncher: GuardLauncher, Sendable {
         #expect(!rig.supervisor.isReady)
     }
 
-    @Test func threeRestartsThenTheyAreUsedUp() {
+    @Test func theThirdUnexpectedExitIsntRestarted() {
         let rig = SupervisorRig()
         rig.start()
         rig.settle()
-        for launch in 0..<GuardSupervisor.restartLimit {
+        for launch in 0..<(GuardSupervisor.lossLimit - 1) {
             rig.launcher.end(launch: launch)
             rig.main.drain()
             rig.restart()
             rig.settle()
         }
-        #expect(GuardSupervisor.restartLimit == 3)
-        #expect(rig.losses == 3)
-        #expect(rig.answerValues == [true, true, true, true])
-        rig.launcher.end(launch: 3)
+        #expect(GuardSupervisor.lossLimit == 3)
+        #expect(rig.losses == 2)
+        #expect(!rig.supervisor.lossesUsedUp)
+        #expect(rig.answerValues == [true, true, true])
+        rig.launcher.end(launch: 2)
         rig.main.drain()
+        #expect(rig.supervisor.losses == 3)
+        #expect(rig.supervisor.lossesUsedUp)
         rig.answers = []
         rig.restart("one too many")
         // With no launch, and later on the main thread, as any answer: the owner then gives ⌘⇥
@@ -334,11 +337,12 @@ nonisolated final class FakeGuardLauncher: GuardLauncher, Sendable {
         rig.main.drain()
         #expect(rig.answerNames == ["one too many"])
         #expect(rig.answerValues == [false])
-        #expect(rig.launcher.launches == 4)
+        #expect(rig.launcher.launches == 3)
         #expect(rig.events.last == .restartsUsedUp)
     }
 
-    @Test func aRestartWhoseHelperIsntReadyStillCounts() {
+    @Test func aRestartWhoseHelperIsntReadyIsntALoss() {
+        // It couldn't start: that's `UnprotectedRetry`'s to bound, not the losses'.
         let rig = SupervisorRig([FakeGuardHelper(), FakeGuardHelper(saysReady: false),
                                  FakeGuardHelper(saysReady: false), FakeGuardHelper(saysReady: false)])
         rig.start()
@@ -350,24 +354,98 @@ nonisolated final class FakeGuardLauncher: GuardLauncher, Sendable {
             rig.settle()
         }
         #expect(rig.answerValues == [true, false, false, false])
-        rig.restart()
-        rig.main.drain()
-        #expect(rig.answerValues.last == false)
+        #expect(rig.supervisor.losses == 1)
+        #expect(!rig.supervisor.lossesUsedUp)
         #expect(rig.launcher.launches == 4)
-        #expect(rig.events.last == .restartsUsedUp)
+        #expect(!rig.events.contains(.restartsUsedUp))
+    }
+
+    @Test func startingOnceTheLossesAreUsedUpLaunchesNothingAndAnswersFalseLater() {
+        let rig = SupervisorRig()
+        rig.start()
+        rig.settle()
+        for launch in 0..<GuardSupervisor.lossLimit {
+            rig.launcher.end(launch: launch)
+            rig.main.drain()
+            if launch < GuardSupervisor.lossLimit - 1 {
+                rig.restart()
+                rig.settle()
+            }
+        }
+        rig.answers = []
+        rig.start("unprotected retry")
+        #expect(rig.launchQueue.count == 0)
+        #expect(rig.answers.isEmpty)
+        rig.settle()
+        #expect(rig.answerNames == ["unprotected retry"])
+        #expect(rig.answerValues == [false])
+        #expect(rig.launcher.launches == 3)
+        #expect(!rig.supervisor.isReady)
+    }
+
+    @Test func resettingTheLossesLetsAStartLaunchAgain() {
+        let rig = SupervisorRig()
+        rig.start()
+        rig.settle()
+        for launch in 0..<GuardSupervisor.lossLimit {
+            rig.launcher.end(launch: launch)
+            rig.main.drain()
+            if launch < GuardSupervisor.lossLimit - 1 {
+                rig.restart()
+                rig.settle()
+            }
+        }
+        #expect(rig.supervisor.lossesUsedUp)
+        rig.supervisor.resetLosses()
+        #expect(rig.supervisor.losses == 0)
+        rig.answers = []
+        rig.start("try again")
+        rig.settle()
+        #expect(rig.answerValues == [true])
+        #expect(rig.launcher.launches == 4)
+        #expect(rig.supervisor.isReady)
+    }
+
+    @Test func aHelperRecoveringFromTwoLossesKeepsRunning() {
+        let rig = SupervisorRig()
+        rig.start()
+        rig.settle()
+        for launch in 0..<2 {
+            rig.launcher.end(launch: launch)
+            rig.main.drain()
+            rig.restart()
+            rig.settle()
+        }
+        #expect(rig.answerValues == [true, true, true])
+        #expect(rig.supervisor.isReady)
+        #expect(!rig.supervisor.lossesUsedUp)
+    }
+
+    @Test func helpersEndedByAStopDontCountTowardTheLimit() {
+        let rig = SupervisorRig()
+        for launch in 0..<GuardSupervisor.lossLimit {
+            rig.start()
+            rig.settle()
+            rig.supervisor.stop(restored: true)
+            rig.launcher.end(launch: launch)
+            rig.main.drain()
+        }
+        #expect(rig.supervisor.losses == 0)
+        #expect(!rig.supervisor.lossesUsedUp)
+        #expect(rig.losses == 0)
     }
 
     @Test func aStopBeforeTheUsedUpAnswerSilencesIt() {
         let rig = SupervisorRig()
         rig.start()
         rig.settle()
-        for launch in 0..<3 {
+        for launch in 0..<2 {
             rig.launcher.end(launch: launch)
             rig.main.drain()
             rig.restart()
             rig.settle()
         }
-        rig.launcher.end(launch: 3)
+        rig.launcher.end(launch: 2)
         rig.main.drain()
         rig.answers = []
         rig.restart()
