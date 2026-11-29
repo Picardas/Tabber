@@ -1,5 +1,4 @@
 import AppKit
-import Security
 import os
 
 /// Sets Tabber up at launch: one copy owns ⌘⇥, the crash guard decides whether it takes it,
@@ -281,16 +280,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let candidates = TabberIdentity.rivals(of: Bundle.main.bundleIdentifier)
             .flatMap(NSRunningApplication.runningApplications(withBundleIdentifier:))
             .filter { !$0.isTerminated && $0.processIdentifier != current.processIdentifier }
-        let own = candidates.isEmpty ? nil : Self.signingIdentity(for: nil)
-        let rivals = candidates.map { rival in
-            let identity = Self.signingIdentity(for: rival.processIdentifier)
-            let check: InstanceOwnership.RivalCheck = if TabberIdentity.canHandOver(own: own, rival: identity) {
-                .verified
-            } else if own == nil || identity == nil {
-                .unreadable
-            } else {
-                .mismatched
-            }
+        let own = candidates.isEmpty ? nil : RivalSignature.ownIdentity()
+        let rivals = candidates.compactMap { rival -> InstanceOwnership.Rival? in
+            let check = rival.bundleIdentifier.map {
+                RivalSignature.check(pid: rival.processIdentifier, bundleID: $0, own: own)
+            } ?? .unreadable
+            // Quit while it was checked: it's no rival, whatever the check of its pid found.
+            guard !rival.isTerminated else { return nil }
             return InstanceOwnership.Rival(pid: rival.processIdentifier, launched: rival.launchDate, check: check)
         }
         let decision = InstanceOwnership.decide(selfPID: current.processIdentifier,
@@ -350,37 +346,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if app.isTerminated { return true }
         for await _ in ended { return true }
         return app.isTerminated
-    }
-
-    /// Reads a running process's code-signing identity (`nil` for this process), checking
-    /// dynamic validity before inspecting its Team ID, CDHash and signature flags.
-    static func signingIdentity(for pid: pid_t?) -> TabberIdentity.SigningIdentity? {
-        var code: SecCode?
-        let copyStatus: OSStatus
-        if let pid {
-            let attributes = [kSecGuestAttributePid: pid] as CFDictionary
-            copyStatus = SecCodeCopyGuestWithAttributes(nil, attributes, SecCSFlags(), &code)
-        } else {
-            copyStatus = SecCodeCopySelf(SecCSFlags(), &code)
-        }
-        guard copyStatus == errSecSuccess, let code else { return nil }
-        guard SecCodeCheckValidity(code, SecCSFlags(), nil) == errSecSuccess else {
-            return TabberIdentity.SigningIdentity(teamID: nil, cdHash: nil, isAdHoc: false, isValid: false)
-        }
-        var staticCode: SecStaticCode?
-        guard SecCodeCopyStaticCode(code, SecCSFlags(), &staticCode) == errSecSuccess,
-              let staticCode
-        else { return nil }
-        var info: CFDictionary?
-        let flags = SecCSFlags(rawValue: UInt32(kSecCSSigningInformation))
-        guard SecCodeCopySigningInformation(staticCode, flags, &info) == errSecSuccess,
-              let dictionary = info as? [String: Any]
-        else { return nil }
-        let teamID = dictionary[kSecCodeInfoTeamIdentifier as String] as? String
-        let cdHash = dictionary[kSecCodeInfoUnique as String] as? Data
-        let rawFlags = (dictionary[kSecCodeInfoFlags as String] as? NSNumber)?.uint32Value ?? 0
-        let isAdHoc = SecCodeSignatureFlags(rawValue: rawFlags).contains(.adhoc)
-        return TabberIdentity.SigningIdentity(teamID: teamID, cdHash: cdHash, isAdHoc: isAdHoc, isValid: true)
     }
 
     /// Reopening the owning instance shows its Settings, as reopening this copy would have.

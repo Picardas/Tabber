@@ -19,13 +19,22 @@ enum OtherCopyAlert {
                                    comment: "Alert title when another copy of Tabber that can't be verified is running; the name is that copy's, e.g. Tabber or Tabber Debug.")
         let location = rivalPath ?? String(localized: "another location",
                                            comment: "Other-copy alert: stands in for the running copy's path when it's unknown.")
-        alert.informativeText = String(localized: "Tabber couldn’t confirm that the copy at \(location) is the same app as this one, so this copy won’t take over ⌘⇥. Quit the other copy to use this one.",
-                                       comment: "Other-copy alert: the running copy's signature doesn't match this one's; the placeholder is its path.")
-        // The first button is the default (Return).
+        alert.informativeText = if check == .replacedOnDisk {
+            String(localized: "The running copy was replaced on disk, for example by an update. Quit it to use this copy.",
+                   comment: "Other-copy alert: the running copy's app was replaced while it ran, so it can't be verified.")
+        } else {
+            String(localized: "Tabber couldn’t confirm that the copy at \(location) is the same app as this one, so this copy won’t take over ⌘⇥. Quit the other copy to use this one.",
+                   comment: "Other-copy alert: the running copy's signature doesn't match this one's; the placeholder is its path.")
+        }
+        // The first button is the default (Return), except after an update, which this copy is.
         alert.addButton(withTitle: String(localized: "Keep Other Copy",
                                           comment: "Other-copy alert button: quits this copy and leaves the running one as it is."))
         alert.addButton(withTitle: String(localized: "Use This Copy",
                                           comment: "Other-copy alert button: quits the running copy and uses this one."))
+        if check == .replacedOnDisk, let keep = alert.buttons.first, let use = alert.buttons.last {
+            keep.keyEquivalent = ""
+            use.keyEquivalent = "\r"
+        }
         NSApp.activate()
         return alert.runModal() == .alertSecondButtonReturn ? .useThis : .keepOther
     }

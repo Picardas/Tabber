@@ -56,15 +56,17 @@ private func reap(_ process: HelperRun.ChildProcess) -> HelperRun.ExitStatus? {
 }
 
 @Suite struct BundleSecurityAndHelpersTests {
-    @Test func signingIdentityMatchesSelfAndRejectsInvalidPid() throws {
-        let own = try #require(AppDelegate.signingIdentity(for: nil))
-        let byPid = try #require(AppDelegate.signingIdentity(for: getpid()))
-
+    @Test func thisCopyVerifiesItselfAsARivalAndAMissingPidIsUnreadable() throws {
+        let own = try #require(RivalSignature.ownIdentity())
+        let bundleID = try #require(Bundle.main.bundleIdentifier)
         #expect(own.isValid)
-        #expect(byPid.isValid)
-        #expect(own == byPid)
-        #expect(TabberIdentity.canHandOver(own: own, rival: byPid))
-        #expect(AppDelegate.signingIdentity(for: -1) == nil)
+        #expect(RivalSignature.check(pid: getpid(), bundleID: bundleID, own: own) == .verified)
+        #expect(RivalSignature.check(pid: -1, bundleID: bundleID, own: own) == .unreadable)
+        #expect(RivalSignature.check(pid: getpid(), bundleID: bundleID, own: nil) == .unreadable)
+
+        // The other build's bundle ID: a team requirement names the identifier, an ad-hoc one only the CDHash.
+        let otherBuild = bundleID == TabberIdentity.debugBundleID ? TabberIdentity.releaseBundleID : TabberIdentity.debugBundleID
+        #expect(RivalSignature.check(pid: getpid(), bundleID: otherBuild, own: own) == (own.isAdHoc ? .verified : .mismatched))
     }
 
     @Test func bundledHelperExecutablesArePresentAndNonEmpty() throws {

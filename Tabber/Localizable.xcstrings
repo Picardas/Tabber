@@ -25,6 +25,9 @@
     "Tabber couldn’t confirm that the copy at %@ is the same app as this one, so this copy won’t take over ⌘⇥. Quit the other copy to use this one." : {
       "comment" : "Other-copy alert: the running copy's signature doesn't match this one's; the placeholder is its path."
     },
+    "The running copy was replaced on disk, for example by an update. Quit it to use this copy." : {
+      "comment" : "Other-copy alert: the running copy's app was replaced while it ran, so it can't be verified."
+    },
     "Use This Copy" : {
       "comment" : "Other-copy alert button: quits the running copy and uses this one."
     },

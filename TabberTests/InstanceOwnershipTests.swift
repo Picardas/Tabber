@@ -6,7 +6,7 @@ import Testing
     private typealias Rival = InstanceOwnership.Rival
     private let early = Date(timeIntervalSinceReferenceDate: 100)
     private var late: Date { early.addingTimeInterval(5) }
-    private static let allChecks: [InstanceOwnership.RivalCheck] = [.verified, .mismatched, .unreadable]
+    private static let allChecks: [InstanceOwnership.RivalCheck] = [.verified, .mismatched, .replacedOnDisk, .unreadable]
 
     @Test func aCopyWithNoRivalsOwnsTheShortcut() {
         #expect(InstanceOwnership.decide(selfPID: 500, selfLaunched: early, rivals: []) == .own)
@@ -18,7 +18,7 @@ import Testing
         #expect(InstanceOwnership.decide(selfPID: 500, selfLaunched: late, rivals: [rival]) == .handOver(pid: 400))
     }
 
-    @Test(arguments: [InstanceOwnership.RivalCheck.mismatched, .unreadable])
+    @Test(arguments: [InstanceOwnership.RivalCheck.mismatched, .replacedOnDisk, .unreadable])
     func aLaterCopyIsBlockedByAnEarlierCopyThatFailsVerification(_ check: InstanceOwnership.RivalCheck) {
         let rival = Rival(pid: 400, launched: early, check: check)
         let decision = InstanceOwnership.decide(selfPID: 500, selfLaunched: late, rivals: [rival])
@@ -26,7 +26,14 @@ import Testing
         #expect(decision != .own)
     }
 
-    @Test(arguments: [InstanceOwnership.RivalCheck.verified, .mismatched, .unreadable])
+    /// An update replaced the running copy's app: it still owns ⌘⇥ until the user chooses.
+    @Test func aRivalReplacedOnDiskBlocksTakeoverLikeAMismatch() {
+        let rival = Rival(pid: 400, launched: early, check: .replacedOnDisk)
+        #expect(InstanceOwnership.decide(selfPID: 500, selfLaunched: late, rivals: [rival])
+            == .blocked(pid: 400, check: .replacedOnDisk))
+    }
+
+    @Test(arguments: [InstanceOwnership.RivalCheck.verified, .mismatched, .replacedOnDisk, .unreadable])
     func anEarlierCopyStillOwnsWhateverALaterRivalsCheckSays(_ check: InstanceOwnership.RivalCheck) {
         let rival = Rival(pid: 400, launched: late, check: check)
         #expect(InstanceOwnership.decide(selfPID: 500, selfLaunched: early, rivals: [rival]) == .own)

@@ -11,6 +11,8 @@ nonisolated enum InstanceOwnership {
         case verified
         /// Validly signed, but not like this copy (another team, or another ad-hoc build).
         case mismatched
+        /// Its app was replaced on disk while it ran (an update, say), so what runs can't be checked.
+        case replacedOnDisk
         /// Its signature, or this copy's, couldn't be read or checked.
         case unreadable
     }
