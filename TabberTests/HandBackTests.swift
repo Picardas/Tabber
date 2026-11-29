@@ -133,29 +133,37 @@ import Testing
 
     @Test func resumeDuringAPendingHandBackTakesTheShortcutBack() {
         for pausing in [false, true] {
-            #expect(HandBack.start(pausing: pausing, request: .resume, blocked: false) == .takeOver)
+            #expect(HandBack.start(pausing: pausing, request: .resume, blocked: nil) == .takeOver)
         }
     }
 
     @Test func tryAgainDuringAPendingPauseRetriesTheRestore() {
-        #expect(HandBack.start(pausing: true, request: .tryAgain, blocked: false) == .retryRestore)
+        #expect(HandBack.start(pausing: true, request: .tryAgain, blocked: nil) == .retryRestore)
     }
 
     @Test func tryAgainDuringAPendingGiveBackTakesTheShortcutBack() {
-        #expect(HandBack.start(pausing: false, request: .tryAgain, blocked: false) == .takeOver)
+        #expect(HandBack.start(pausing: false, request: .tryAgain, blocked: nil) == .takeOver)
     }
 
     @Test func aStartTabberScheduledNeverTakesOverAPendingHandBack() {
         for pausing in [false, true] {
-            #expect(HandBack.start(pausing: pausing, request: .automatic, blocked: false) == .retryRestore)
+            #expect(HandBack.start(pausing: pausing, request: .automatic, blocked: nil) == .retryRestore)
         }
     }
 
-    @Test func aBlockedStartLetsAPendingHandBackGoOn() {
+    @Test func aBlockedStartEndsAPendingHandBackInTheBlocksStatus() {
         for pausing in [false, true] {
             for request in [HandBack.Request.resume, .tryAgain, .automatic] {
-                #expect(HandBack.start(pausing: pausing, request: request, blocked: true) == .retryRestore)
+                for block in [ShortcutStatus.switchedOff, .untested(major: 28), .safeMode(crashes: 2)] {
+                    #expect(HandBack.start(pausing: pausing, request: request, blocked: block) == .retarget(to: block))
+                }
             }
         }
+    }
+
+    @Test func aHandBackEndingInTheKillSwitchShowsAsPausedAndNoOtherBlockDoes() {
+        #expect(HandBack.failedStatus(final: .switchedOff).isPaused)
+        #expect(!HandBack.failedStatus(final: .untested(major: 28)).isPaused)
+        #expect(!HandBack.failedStatus(final: .safeMode(crashes: 2)).isPaused)
     }
 }

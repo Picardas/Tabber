@@ -421,10 +421,14 @@ final class SwitcherController: SessionHost {
                completion: @escaping @MainActor (ShortcutStatus) -> Void = { _ in }) {
         // Tabber is keeping ⌘⇥ only until the system switcher turns back on: no guard or takeover
         // runs over that, unless the user resumes (`HandBack.start`), and the start is a try at
-        // finishing it instead.
+        // finishing it instead. A blocked one ends it in the block's status.
         if let pending = pendingHandBack {
-            switch HandBack.start(pausing: pending.final == .switchedOff, request: request, blocked: blocked != nil) {
+            switch HandBack.start(pausing: pending.final == .switchedOff, request: request, blocked: blocked) {
             case .retryRestore:
+                retryHandBack()
+                return completion(shortcut.status)
+            case let .retarget(final):
+                retargetHandBack(to: final)
                 retryHandBack()
                 return completion(shortcut.status)
             case .takeOver:
@@ -631,6 +635,22 @@ final class SwitcherController: SessionHost {
         pending.retry.reset()
         pendingHandBack = pending
         handBackRetryFired()
+    }
+
+    /// A blocked start over the pending hand-back (`HandBack.start`): it now ends in `final`, the
+    /// block's status, with no give-back report. Said at once, as the retry may wait for a session.
+    private func retargetHandBack(to final: ShortcutStatus) {
+        guard var pending = pendingHandBack else { return }
+        if pending.final != final {
+            Self.log.notice("""
+                Handing ⌘⇥ back to \(String(describing: final), privacy: .public) instead of \
+                \(String(describing: pending.final), privacy: .public): takeover is blocked
+                """)
+        }
+        pending.final = final
+        pending.afterGiveBack = nil
+        pendingHandBack = pending
+        shortcut.status = HandBack.failedStatus(final: final)
     }
 
     /// Ends the pending hand-back unfinished: the user chose Tabber's ⌘⇥ again. Its hot key stays

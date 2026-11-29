@@ -3,7 +3,8 @@
 /// worked, so ⌘⇥ is never left with neither; while it hasn't, Tabber keeps answering ⌘⇥ (without
 /// TabberGuard: a press is left to the system switcher whenever it reads on, so the two never both
 /// answer) and tries again (`HandBackRetry`). Resume over a pending hand-back takes ⌘⇥ back instead
-/// (`start`). Pure, so every case is unit-tested.
+/// (`start`), unless takeover is blocked: the hand-back then ends in the block's status. Pure, so
+/// every case is unit-tested.
 nonisolated enum HandBack {
     /// A step after one restore, in order.
     enum Step: Equatable, Sendable {
@@ -62,6 +63,10 @@ nonisolated enum HandBack {
     enum PendingStart: Equatable, Sendable {
         /// Try the restore again now; the hand-back's final status stands.
         case retryRestore
+        /// A block forbids takeover (`TakeoverGate`: the kill switch, which Pause also sets, an
+        /// untested macOS, safe mode): the hand-back now ends in the block's status, as a blocked
+        /// start does, with no give-back report, and its restore is tried again now.
+        case retarget(to: ShortcutStatus)
         /// Drop the hand-back and take ⌘⇥ as any start does. Tabber still holds its hot key, so only
         /// TabberGuard and the system switcher's off state are taken again; if that fails, ⌘⇥ is
         /// handed back once more.
@@ -69,9 +74,10 @@ nonisolated enum HandBack {
     }
 
     /// Only the user's Resume takes ⌘⇥ over a pending hand-back; nothing Tabber schedules does, and
-    /// neither does a start that `TakeoverGate` blocks.
-    static func start(pausing: Bool, request: Request, blocked: Bool) -> PendingStart {
-        guard !blocked else { return .retryRestore }
+    /// neither does a start that `TakeoverGate` blocks: whatever asked, the hand-back then ends in
+    /// the block's status (`blocked`), as that start would have over no hand-back.
+    static func start(pausing: Bool, request: Request, blocked: ShortcutStatus?) -> PendingStart {
+        if let blocked { return .retarget(to: blocked) }
         switch request {
         case .resume: return .takeOver
         // A Pause stands until Resume; a give-back was Tabber's own, and Try Again restarts the crash

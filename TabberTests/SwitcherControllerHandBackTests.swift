@@ -376,6 +376,66 @@ import Testing
         #expect(!rig.holdsHotKey)
     }
 
+    @Test func tryAgainDuringAPendingPauseBlockedByItsOwnPrefStillEndsPaused() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck, stuck]
+        rig.controller.pause()
+        var answers: [ShortcutStatus] = []
+        // As in the app: Try Again leaves the Pause's pref, which blocks the start.
+        rig.controller.start(blocked: .switchedOff, request: .tryAgain) { answers.append($0) }
+        #expect(answers == [.restoreFailed(pausing: true)])
+        #expect(rig.guardStarts == 1)
+        #expect(rig.holdsHotKey)
+        #expect(rig.restoreCalls == 2)
+        #expect(rig.scheduled == [1, 1])
+        rig.fireRetry()
+        #expect(rig.status == .switchedOff)
+        #expect(!rig.holdsHotKey)
+    }
+
+    @Test func aResumeBlockedDuringAPendingPauseEndsInTheBlocksStatus() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck, stuck]
+        rig.controller.pause()
+        var answers: [ShortcutStatus] = []
+        rig.controller.start(blocked: .untested(major: 28), request: .resume) { answers.append($0) }
+        // Not shown as paused any more, and still Tabber's until the restore works.
+        #expect(answers == [.restoreFailed(pausing: false)])
+        #expect(rig.guardStarts == 1)
+        #expect(rig.holdsHotKey)
+        #expect(rig.restoreCalls == 2)
+        #expect(rig.lost == [.restoreFailed(pausing: true)])
+        rig.fireRetry()
+        #expect(rig.status == .untested(major: 28))
+        #expect(!rig.holdsHotKey)
+        #expect(rig.gaveBack.isEmpty)
+    }
+
+    @Test func aBlockedStartDuringAPendingGiveBackEndsInTheBlocksStatusWithoutAGiveBackReport() {
+        for request in [HandBack.Request.resume, .tryAgain, .automatic] {
+            let rig = HandBackRig()
+            defer { rig.finish() }
+            rig.takeShortcut()
+            rig.restores = [stuck, stuck]
+            rig.loseTheGuard()
+            var answers: [ShortcutStatus] = []
+            // The kill switch, set while Tabber had ⌘⇥: shown as paused, as `.switchedOff` is.
+            rig.controller.start(blocked: .switchedOff, request: request) { answers.append($0) }
+            #expect(answers == [.restoreFailed(pausing: true)])
+            #expect(rig.guardStarts == 1)
+            #expect(rig.holdsHotKey)
+            #expect(rig.lost == [.restoreFailed(pausing: false)])
+            rig.fireRetry()
+            #expect(rig.status == .switchedOff)
+            #expect(!rig.holdsHotKey)
+            #expect(rig.gaveBack.isEmpty)
+        }
+    }
+
     @Test func aPauseStillHandingBackShowsAsPausedUntilResumed() {
         let rig = HandBackRig()
         defer { rig.finish() }
