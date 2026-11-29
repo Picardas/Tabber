@@ -259,7 +259,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         unprotectedRetry.reset()
         if paused {
             UserDefaults.standard.set(true, forKey: PrefKey.disableTakeover)
-            switcher.setPaused(true)
+            switcher.pause()
         } else {
             retakeShortcut()
         }

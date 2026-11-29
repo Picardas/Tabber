@@ -500,24 +500,18 @@ final class SwitcherController: SessionHost {
         onGaveBack?(GuardLossPolicy.afterGiveBack(lossesUsedUp: isGuardLossesUsedUp))
     }
 
-    /// Pauses or resumes Tabber's ⌘⇥ takeover.
-    func setPaused(_ paused: Bool) {
-        if paused {
-            cancelPendingActivation()
-            if runner.isActive { send(.cancel) }
-            startGeneration += 1
-            startPending = false
-            restartGuardAfterSession = false
-            hotKeys.unregisterSwitcher()
-            stopGuard(restored: dependencies.restoreNativeSwitcher())
-            shortcut.status = .switchedOff
-            Self.log.notice("Paused ⌘⇥ takeover")
-        } else {
-            let blocked = TakeoverGate.blocked(osMajor: MacOS.major,
-                                               switchedOff: false,
-                                               launch: .normal)
-            start(blocked: blocked)
-        }
+    /// Pauses Tabber's ⌘⇥ takeover. Resuming is the owner's `start(blocked:)`, with its
+    /// `TakeoverGate` decision (the kill switch, safe mode), which this type doesn't know.
+    func pause() {
+        cancelPendingActivation()
+        if runner.isActive { send(.cancel) }
+        startGeneration += 1
+        startPending = false
+        restartGuardAfterSession = false
+        hotKeys.unregisterSwitcher()
+        stopGuard(restored: dependencies.restoreNativeSwitcher())
+        shortcut.status = .switchedOff
+        Self.log.notice("Paused ⌘⇥ takeover")
     }
 
     private static func routerKey(for action: HotKeyAction) -> SessionKeyRouter.Key {
