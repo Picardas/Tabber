@@ -247,6 +247,12 @@ private nonisolated final class ProcessGuardHelper: GuardHelper, Sendable {
         Self.closeFD(writeFD, "Tabber's end of the pipe")
     }
 
+    func kill() {
+        if process.kill(SIGKILL) {
+            Self.log.notice("Ended a TabberGuard that never said ready (pid \(self.process.pid, privacy: .public))")
+        }
+    }
+
     /// Closes one end of a pipe, logging a failure rather than dropping it.
     private static func closeFD(_ fd: Int32, _ name: String) {
         if Darwin.close(fd) == -1 {

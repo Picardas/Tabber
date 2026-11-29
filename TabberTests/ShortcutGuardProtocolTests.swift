@@ -7,6 +7,11 @@ import Testing
 private nonisolated func ignoreSignal(_: Int32) {}
 
 @Suite struct ShortcutGuardProtocolTests {
+    @Test func theHelpersLockWaitEndsBeforeTabbersReadyWait() {
+        #expect(ShortcutGuardProtocol.helperLockWait > .zero)
+        #expect(ShortcutGuardProtocol.helperLockWait < GuardSupervisor.defaultReadyWait)
+    }
+
     @Test func aCleanQuitEndsTheHelperWithoutRestoring() {
         #expect(ShortcutGuardProtocol.action(count: 1, byte: ShortcutGuardProtocol.cleanQuit) == .exit)
     }

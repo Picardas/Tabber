@@ -13,6 +13,10 @@ nonisolated protocol GuardHelper: AnyObject, Sendable {
     /// Ends Tabber's side: with `sendingQuit` it's told it's a clean quit first (it exits without
     /// restoring); then the pipe closes, and an EOF without the quit makes it restore.
     func end(sendingQuit: Bool)
+    /// Ends its process at once if it's still running. Only for a helper that never said ready:
+    /// it guards nothing, so there's nothing to restore, and one stuck before reading its stdin
+    /// (waiting for the lock, say) would never see the quit or the EOF.
+    func kill()
 }
 
 /// Starts TabberGuard processes for `GuardSupervisor`. Called on the supervisor's launch queue.
@@ -202,7 +206,10 @@ final class GuardSupervisor {
         guard helper.waitUntilReady(timeout: readyWait) else {
             // Tabber may own ⌘⇥ (a restart after a loss): a helper that turns ready late
             // mustn't then restore behind its back. Tabber's own marker still covers a crash.
+            // The quit goes first, in case the kill doesn't land; then it's ended, so one stuck
+            // before reading its stdin doesn't linger.
             helper.end(sendingQuit: true)
+            helper.kill()
             return nil
         }
         return helper

@@ -31,6 +31,12 @@ nonisolated enum ShortcutGuardProtocol {
     /// so a relaunched Tabber waits for the old helper's restore before taking ⌘⇥.
     static let lockFileName = "TabberGuard.lock"
 
+    /// How long a starting helper waits for an earlier one's lock. Less than Tabber's ready wait
+    /// (`GuardSupervisor.defaultReadyWait`), so a helper that can't get it exits by itself before
+    /// Tabber gives up on it. A restoring helper needs milliseconds, and Tabber has already waited
+    /// up to 3 s for it before starting this one.
+    static let helperLockWait: Duration = .milliseconds(1500)
+
     /// `lockFileName` in `~/Library/Application Support/Tabber`.
     static var lockURL: URL {
         URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)

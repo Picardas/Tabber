@@ -7,7 +7,8 @@ import os
 // `ShortcutGuardProtocol`. It reads only its stdin pipe and calls only the
 // enable-only hot key function; it has no other code. No version gate, on purpose:
 // it only turns hot keys back on, which must still work on a macOS Tabber hasn't
-// been checked on. A missing symbol exits before ready, so Tabber doesn't take ⌘⇥.
+// been checked on. A missing symbol exits before ready (status 2), so Tabber doesn't take ⌘⇥;
+// so does a lock another helper still holds after `helperLockWait` (status 3).
 
 private typealias SetEnabled = @convention(c) (UInt32, Bool) -> Int32
 
@@ -35,7 +36,8 @@ private let isDryRun = getenv("TABBER_GUARD_DRY_RUN").map { String(cString: $0) 
 #endif
 
 // Held until exit, so a new Tabber waits for this helper's restore before taking ⌘⇥.
-// Taken before saying ready, so Tabber never takes ⌘⇥ before the lock is held.
+// Taken before saying ready, so Tabber never takes ⌘⇥ before the lock is held; the wait is
+// bounded, so a helper behind one that never lets go exits instead of waiting forever.
 // Finding the path makes Foundation objects (the home folder, the URL, the folder check), and a
 // pool is drained only when it ends: this one ends here, rather than holding them until exit.
 let lockPath = autoreleasepool { () -> String in
@@ -59,8 +61,15 @@ let lockPath = autoreleasepool { () -> String in
     }
     return lockURL.path
 }
-if GuardLock(path: lockPath).hold() < 0 {
-    GuardLog.log.error("Opening the lock file failed: errno \(errno, privacy: .public)")
+switch GuardLock(path: lockPath).hold(timeout: ShortcutGuardProtocol.helperLockWait) {
+case .held:
+    // Kept open until exit.
+    break
+case .unavailable:
+    GuardLog.log.error("Opening or locking the lock file failed: errno \(errno, privacy: .public)")
+case .timedOut:
+    GuardLog.log.error("An earlier TabberGuard still holds the lock; exiting without saying ready")
+    exit(3)
 }
 
 var ready = ShortcutGuardProtocol.ready

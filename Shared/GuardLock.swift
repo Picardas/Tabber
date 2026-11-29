@@ -33,12 +33,35 @@ nonisolated struct GuardLock {
         return .free
     }
 
-    /// The helper's side: waits as long as it takes for the lock and returns the
-    /// descriptor that holds it until it's closed or the process exits, or -1 if
-    /// the file couldn't be opened.
-    func hold() -> Int32 {
+    /// How `hold(timeout:)` ended.
+    enum Hold: Equatable, Sendable {
+        /// The lock is held by this descriptor until it's closed or the process exits.
+        case held(fd: Int32)
+        /// Another process still held it when the time ran out.
+        case timedOut
+        /// The file couldn't be opened, or this file system can't lock it: there's no lock to hold.
+        case unavailable
+    }
+
+    /// The helper's side: tries for the lock until `timeout`, every 50 ms. Bounded, so a helper
+    /// behind one that never lets go ends by itself rather than waiting forever.
+    func hold(timeout: Duration) -> Hold {
         let fd = open(path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
-        if fd >= 0 { flock(fd, LOCK_EX) }
-        return fd
+        guard fd >= 0 else { return .unavailable }
+        let clock = ContinuousClock()
+        let deadline = clock.now + max(timeout, .zero)
+        while flock(fd, LOCK_EX | LOCK_NB) != 0 {
+            let code = errno
+            guard code == EWOULDBLOCK || code == EINTR else {
+                close(fd)
+                return .unavailable
+            }
+            guard clock.now < deadline else {
+                close(fd)
+                return .timedOut
+            }
+            usleep(50_000)
+        }
+        return .held(fd: fd)
     }
 }

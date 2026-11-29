@@ -24,6 +24,8 @@ nonisolated final class FakeGuardHelper: GuardHelper, Sendable {
         var sentBytes: [UInt8] = []
         var ends: [Bool] = []
         var readyWaits: [Duration] = []
+        /// `end` and `kill` calls, in order: "end(true)", "end(false)", "kill".
+        var calls: [String] = []
     }
     private let state = Mutex(State())
     private let saysReady: Bool
@@ -36,6 +38,8 @@ nonisolated final class FakeGuardHelper: GuardHelper, Sendable {
     /// Each `end`'s `sendingQuit`, in order.
     var ends: [Bool] { state.withLock { $0.ends } }
     var readyWaits: [Duration] { state.withLock { $0.readyWaits } }
+    var kills: Int { state.withLock { $0.calls.filter { $0 == "kill" }.count } }
+    var calls: [String] { state.withLock { $0.calls } }
 
     func die() { state.withLock { $0.running = false } }
 
@@ -46,7 +50,14 @@ nonisolated final class FakeGuardHelper: GuardHelper, Sendable {
 
     func send(_ byte: UInt8) { state.withLock { $0.sentBytes.append(byte) } }
 
-    func end(sendingQuit: Bool) { state.withLock { $0.ends.append(sendingQuit) } }
+    func end(sendingQuit: Bool) {
+        state.withLock {
+            $0.ends.append(sendingQuit)
+            $0.calls.append("end(\(sendingQuit))")
+        }
+    }
+
+    func kill() { state.withLock { $0.calls.append("kill") } }
 }
 
 /// Hands out the helpers it's given, in order (nil: a spawn that fails), and keeps each launch's end notice.
@@ -140,10 +151,59 @@ nonisolated final class FakeGuardLauncher: GuardLauncher, Sendable {
         let rig = SupervisorRig([helper])
         rig.start()
         rig.settle()
-        // A late "ready" mustn't then restore behind Tabber's back: it's sent the clean quit.
+        // A late "ready" mustn't then restore behind Tabber's back: it's sent the clean quit,
+        // then ended, as one stuck before reading its stdin would never see the quit.
         #expect(helper.ends == [true])
+        #expect(helper.calls == ["end(true)", "kill"])
         #expect(rig.answerValues == [false])
         #expect(!rig.supervisor.isReady)
+    }
+
+    @Test func aKilledHelpersExitIsntALoss() {
+        let helper = FakeGuardHelper(saysReady: false)
+        let rig = SupervisorRig([helper])
+        rig.start()
+        rig.settle()
+        rig.launcher.end(launch: 0, status: 9)
+        rig.main.drain()
+        #expect(helper.kills == 1)
+        #expect(rig.losses == 0)
+        #expect(rig.supervisor.losses == 0)
+        #expect(rig.events.isEmpty)
+    }
+
+    @Test func aReadyHelperIsNeverKilled() {
+        let first = FakeGuardHelper(), second = FakeGuardHelper(), third = FakeGuardHelper()
+        let rig = SupervisorRig([first, second, third])
+        rig.start()
+        rig.settle()
+        rig.supervisor.stop(restored: true)
+        rig.start()
+        rig.settle()
+        rig.supervisor.stop(restored: false)
+        rig.start()
+        rig.settle()
+        third.die()
+        rig.launcher.end(launch: 2, status: 6)
+        rig.main.drain()
+        #expect(rig.losses == 1)
+        #expect(first.kills == 0)
+        #expect(second.kills == 0)
+        #expect(third.kills == 0)
+    }
+
+    @Test func aReadyHelperAbandonedByAStopIsEndedNotKilled() {
+        // Without the restore it must stay alive to restore on EOF.
+        for restored in [true, false] {
+            let helper = FakeGuardHelper()
+            let rig = SupervisorRig([helper])
+            rig.start()
+            rig.launchQueue.drain()
+            rig.supervisor.stop(restored: restored)
+            rig.main.drain()
+            #expect(helper.ends == [restored])
+            #expect(helper.kills == 0)
+        }
     }
 
     @Test func aSpawnThatFailsAnswersFalse() {

@@ -198,5 +198,43 @@ private func reap(_ process: HelperRun.ChildProcess) -> HelperRun.ExitStatus? {
         #expect(clean.bytes.isEmpty)
         #expect(clean.status == .exited(0))
     }
+
+    @Test func aDryRunTabberGuardWhoseLockIsHeldExitsWithoutSayingReady() throws {
+        guard let guardURL = helperURL(named: "TabberGuard") else {
+            #expect(Bundle.main.bundleURL.pathExtension != "app")
+            return
+        }
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("TabberGuardBusyLock.\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let lockURL = tempDir.appendingPathComponent("busy.lock")
+        guard case let .held(heldFD) = GuardLock(path: lockURL.path).hold(timeout: .zero) else {
+            Issue.record("The test couldn't hold the lock")
+            return
+        }
+        defer { close(heldFD) }
+
+        var env = HelperRun.environment
+        env["TABBER_GUARD_DRY_RUN"] = "1"
+        env["TABBER_GUARD_TEST_LOCK"] = lockURL.path
+        let spawned = HelperRun.spawnPiped(path: guardURL.path, arguments: [], environment: env)
+        guard case let .started(child) = spawned else {
+            Issue.record("Failed to spawn TabberGuard dry-run: \(spawned)")
+            return
+        }
+        let process = HelperRun.ChildProcess(pid: child.pid)
+        defer {
+            close(child.writeFD)
+            close(child.readFD)
+            if process.reapNow() == nil {
+                _ = process.kill(SIGKILL)
+                _ = reap(process)
+            }
+        }
+        // It gives up on the lock before Tabber's ready wait would, and never says ready.
+        #expect(!ShortcutGuardProtocol.readReady(fd: child.readFD, timeout: .seconds(5)))
+        #expect(reap(process) == .exited(3))
+    }
     #endif
 }
