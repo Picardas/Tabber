@@ -2,7 +2,8 @@
 /// try at turning it back on. Tabber's hot key goes only once the system switcher's restore has
 /// worked, so ⌘⇥ is never left with neither; while it hasn't, Tabber keeps answering ⌘⇥ (without
 /// TabberGuard: a press is left to the system switcher whenever it reads on, so the two never both
-/// answer) and tries again (`HandBackRetry`). Pure, so every case is unit-tested.
+/// answer) and tries again (`HandBackRetry`). Resume over a pending hand-back takes ⌘⇥ back instead
+/// (`start`). Pure, so every case is unit-tested.
 nonisolated enum HandBack {
     /// A step after one restore, in order.
     enum Step: Equatable, Sendable {
@@ -37,6 +38,38 @@ nonisolated enum HandBack {
 
     static func retryTiming(sessionActive: Bool) -> RetryTiming {
         sessionActive ? .afterSession : .now
+    }
+
+    /// What asked for a start (`SwitcherController.start`), which decides what a start does while a
+    /// hand-back is pending.
+    enum Request: Equatable, Sendable {
+        /// Resume (Settings' Pause switching off, the menu bar's Resume Tabber): the user's latest
+        /// choice is Tabber's ⌘⇥.
+        case resume
+        /// Settings' Try Again: the latest choice stands.
+        case tryAgain
+        /// A start Tabber scheduled by itself (UnprotectedRetry, the login retry, safe mode's end).
+        case automatic
+    }
+
+    /// What a start does while a hand-back is pending.
+    enum PendingStart: Equatable, Sendable {
+        /// Try the restore again now; the hand-back's final status stands.
+        case retryRestore
+        /// Drop the hand-back and take ⌘⇥ as any start does. Tabber still holds its hot key, so only
+        /// TabberGuard and the system switcher's off state are taken again; if that fails, ⌘⇥ is
+        /// handed back once more.
+        case takeOver
+    }
+
+    /// Only the user's Resume takes ⌘⇥ over a pending hand-back; nothing Tabber schedules does, and
+    /// neither does a start that `TakeoverGate` blocks.
+    static func start(request: Request, blocked: Bool) -> PendingStart {
+        guard !blocked else { return .retryRestore }
+        switch request {
+        case .resume: return .takeOver
+        case .tryAgain, .automatic: return .retryRestore
+        }
     }
 
     /// Whether a restore that failed at launch (⌘⇥ left off by the last run) may be tried again

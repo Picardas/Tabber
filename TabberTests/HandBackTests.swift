@@ -109,4 +109,37 @@ import Testing
             #expect(systemAnswers != tabberAnswers, "backward: \(backward)")
         }
     }
+
+    /// Pins why a takeover over a pending hand-back must turn the system switcher off again: a failed
+    /// restore can be half done, and `takeOver` then turns both hot keys off once more.
+    @Test func aResumeAfterAHalfDoneRestoreTurnsBothHotKeysOffAgain() {
+        let hotKeys = FakeHotKeys(), store = MemoryStore()
+        let ledger = NativeSwitcherLedger(isEnabled: hotKeys.isEnabled, setEnabled: hotKeys.set,
+                                          store: store, key: "test.savedNativeSwitcherState")
+        #expect(ledger.takeOver() == nil)
+        hotKeys.refusingEnable = [2]
+        _ = ledger.restore()
+        #expect(hotKeys.state == [true, false])
+        #expect(ledger.takeOver() == nil)
+        #expect(hotKeys.state == [false, false])
+        #expect(ledger.hasMarker)
+    }
+
+    @Test func resumeDuringAPendingHandBackTakesTheShortcutBack() {
+        #expect(HandBack.start(request: .resume, blocked: false) == .takeOver)
+    }
+
+    @Test func tryAgainDuringAPendingHandBackRetriesTheRestore() {
+        #expect(HandBack.start(request: .tryAgain, blocked: false) == .retryRestore)
+    }
+
+    @Test func aStartTabberScheduledNeverTakesOverAPendingHandBack() {
+        #expect(HandBack.start(request: .automatic, blocked: false) == .retryRestore)
+    }
+
+    @Test func aBlockedStartLetsAPendingHandBackGoOn() {
+        for request in [HandBack.Request.resume, .tryAgain, .automatic] {
+            #expect(HandBack.start(request: request, blocked: true) == .retryRestore)
+        }
+    }
 }

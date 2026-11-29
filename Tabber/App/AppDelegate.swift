@@ -62,7 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let switcher = SwitcherController()
         self.switcher = switcher
         settings = SettingsProcess(shortcut: switcher.shortcut)
-        switcher.shortcut.retry = { [weak self] in self?.retakeShortcut() }
+        switcher.shortcut.retry = { [weak self] in self?.retakeShortcut(.tryAgain) }
         switcher.shortcut.setPaused = { [weak self] in self?.setPaused($0) }
         switcher.onOpenSettings = { [weak self] in self?.settings?.show() }
         // ⌘⇥ given back because TabberGuard couldn't be kept running: a restart that wasn't ready is
@@ -270,10 +270,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Settings' button. From safe mode the user accepts the risk, so the crash count
     /// starts over; switched off, it turns the takeover back on.
     /// Any scheduled retry gives way to it, and the retries and TabberGuard's losses start over.
-    private func retakeShortcut() {
+    /// A hand-back under way (`.restoreFailed`) goes on, retried now, unless the user resumed
+    /// (`HandBack.start`).
+    private func retakeShortcut(_ request: HandBack.Request) {
         guard let switcher, !terminating else { return }
-        // Tabber kept ⌘⇥ because the system switcher wouldn't turn back on: Try Again tries that now.
-        if switcher.shortcut.status == .restoreFailed { return switcher.retryHandBack() }
         switch switcher.shortcut.status {
         case .safeMode: launchGuard.reset()
         case .switchedOff: UserDefaults.standard.removeObject(forKey: PrefKey.disableTakeover)
@@ -285,7 +285,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         safeModeEnd = nil
         unprotectedRetry.reset()
         switcher.shortcutGuard.resetLosses()
-        switcher.start(blocked: takeoverBlock(launch: .normal)) { [weak self] in self?.started($0) }
+        switcher.start(blocked: takeoverBlock(launch: .normal), request: request) { [weak self] in self?.started($0) }
     }
 
     /// Pauses or resumes taking ⌘⇥ over from the system switcher.
@@ -300,7 +300,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             UserDefaults.standard.set(true, forKey: PrefKey.disableTakeover)
             switcher.pause()
         } else {
-            retakeShortcut()
+            // Resume: the latest choice is Tabber's ⌘⇥, even while a Pause is still handing it back
+            // (`.restoreFailed`), whose status isn't `.switchedOff`.
+            UserDefaults.standard.removeObject(forKey: PrefKey.disableTakeover)
+            retakeShortcut(.resume)
         }
     }
 

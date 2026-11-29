@@ -13,6 +13,13 @@ import Testing
     var guardStarts = 0
     var guardStops: [Bool?] = []
     var guardReady = false
+    /// Whether a started TabberGuard gets ready.
+    var startReady = true
+    /// While true, `guardStart` keeps its completion for `releaseGuardStart` instead of answering.
+    var holdGuardStart = false
+    var heldGuardStart: (@MainActor (Bool) -> Void)?
+    var disableWorks = true
+    var disables = 0
     var restartReady = false
     var lossesUsedUp = false
     /// Hot keys 1 (⌘⇥) and 2 (⌘⇧⇥) of the system switcher, as read.
@@ -55,8 +62,12 @@ import Testing
         dependencies.guardLossesUsedUp = { [unowned self] in lossesUsedUp }
         dependencies.guardStart = { [unowned self] completion in
             guardStarts += 1
-            guardReady = true
-            completion(true)
+            if holdGuardStart {
+                heldGuardStart = completion
+                return
+            }
+            guardReady = startReady
+            completion(startReady)
         }
         dependencies.guardRestartAfterLoss = { [unowned self] completion in
             guardReady = restartReady
@@ -67,7 +78,10 @@ import Testing
             guardReady = false
         }
         dependencies.guardSetOnLost = { [unowned self] handler in lostHandler = handler }
-        dependencies.disableNativeSwitcher = { true }
+        dependencies.disableNativeSwitcher = { [unowned self] in
+            disables += 1
+            return disableWorks
+        }
         dependencies.reassertNativeSwitcher = { true }
         dependencies.restoreNativeSwitcher = { [unowned self] in
             restoreCalls += 1
@@ -101,6 +115,14 @@ import Testing
     func loseTheGuard() {
         guardReady = false
         lostHandler?()
+    }
+
+    /// The held TabberGuard start says it's ready. It doesn't set `guardReady`: a superseded
+    /// completion must change nothing.
+    func releaseGuardStart() {
+        let completion = heldGuardStart
+        heldGuardStart = nil
+        completion?(true)
     }
 
     func fireRetry() {
@@ -254,5 +276,162 @@ import Testing
         rig.hotKeys.onPress?(.previous)
         #expect(rig.systemReads == [true])
         #expect(!rig.controller.isSessionActive)
+    }
+
+    // MARK: Resume and Try Again over a pending hand-back
+
+    @Test func aResumeDuringAPendingPauseTakesTheShortcutBackWithTheGuard() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck]
+        rig.controller.pause()
+        #expect(rig.status == .restoreFailed)
+        var answers: [ShortcutStatus] = []
+        rig.controller.start(request: .resume) { answers.append($0) }
+        #expect(answers == [.owned])
+        #expect(rig.status == .owned)
+        #expect(rig.holdsHotKey)
+        #expect(rig.guardStarts == 2)
+        // The system switcher is turned off again.
+        #expect(rig.disables == 2)
+        #expect(rig.restoreCalls == 1)
+        #expect(rig.cancels >= 1)
+        // A stale retry that was already on its way.
+        rig.fireRetry()
+        #expect(rig.status == .owned)
+        #expect(rig.holdsHotKey)
+        #expect(rig.restoreCalls == 1)
+    }
+
+    @Test func aResumeWithoutTheGuardGivesTheShortcutBackAndReportsItOnce() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck]
+        rig.controller.pause()
+        rig.startReady = false
+        var answers: [ShortcutStatus] = []
+        rig.controller.start(request: .resume) { answers.append($0) }
+        #expect(answers == [.unprotected])
+        #expect(!rig.holdsHotKey)
+        #expect(rig.gaveBack.isEmpty)
+        #expect(rig.guardStops.last == true)
+        #expect(rig.restoreCalls == 2)
+        #expect(rig.lost == [.restoreFailed])
+    }
+
+    @Test func aResumeWithoutTheGuardKeepsTheShortcutUntilTheRestoreWorks() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck, stuck]
+        rig.controller.pause()
+        rig.startReady = false
+        var answers: [ShortcutStatus] = []
+        rig.controller.start(request: .resume) { answers.append($0) }
+        #expect(answers == [.restoreFailed])
+        #expect(rig.holdsHotKey)
+        #expect(rig.lost == [.restoreFailed, .restoreFailed])
+        // A fresh schedule.
+        #expect(rig.scheduled == [1, 1])
+        rig.fireRetry()
+        #expect(rig.status == .unprotected)
+        #expect(!rig.holdsHotKey)
+        #expect(rig.gaveBack == [.retry])
+    }
+
+    @Test func aResumeWhoseTakeoverFailsKeepsTheHotKeyUntilTheRestoreWorks() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck, stuck]
+        rig.controller.pause()
+        rig.disableWorks = false
+        var answers: [ShortcutStatus] = []
+        rig.controller.start(request: .resume) { answers.append($0) }
+        #expect(answers == [.restoreFailed])
+        #expect(rig.holdsHotKey)
+        rig.fireRetry()
+        #expect(rig.status == .takenElsewhere)
+        #expect(!rig.holdsHotKey)
+        #expect(rig.gaveBack.isEmpty)
+    }
+
+    @Test func tryAgainDuringAPendingPauseStillEndsPaused() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck, stuck]
+        rig.controller.pause()
+        var answers: [ShortcutStatus] = []
+        // Not blocked: the stronger case, which doesn't rely on the pref that blocks it in the app.
+        rig.controller.start(blocked: nil, request: .tryAgain) { answers.append($0) }
+        #expect(answers == [.restoreFailed])
+        #expect(rig.guardStarts == 1)
+        #expect(rig.restoreCalls == 2)
+        #expect(rig.scheduled == [1, 1])
+        rig.fireRetry()
+        #expect(rig.status == .switchedOff)
+        #expect(!rig.holdsHotKey)
+    }
+
+    @Test func aResumeDuringAPendingGiveBackTakesTheShortcutBack() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.lossesUsedUp = true
+        rig.restores = [stuck]
+        rig.loseTheGuard()
+        // As `retakeShortcut`'s `resetLosses()`.
+        rig.lossesUsedUp = false
+        var answers: [ShortcutStatus] = []
+        rig.controller.start(request: .resume) { answers.append($0) }
+        #expect(answers == [.owned])
+        #expect(rig.guardStarts == 2)
+        #expect(rig.disables == 2)
+        #expect(rig.gaveBack.isEmpty)
+        rig.fireRetry()
+        #expect(rig.status == .owned)
+        #expect(rig.gaveBack.isEmpty)
+    }
+
+    @Test func pausingDuringAResumedStartEndsPaused() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck, stuck]
+        rig.controller.pause()
+        rig.holdGuardStart = true
+        var answers: [ShortcutStatus] = []
+        rig.controller.start(request: .resume) { answers.append($0) }
+        #expect(rig.status == .starting)
+        #expect(rig.holdsHotKey)
+        #expect(answers.isEmpty)
+        rig.controller.pause()
+        #expect(rig.status == .restoreFailed)
+        #expect(rig.lost.count == 2)
+        #expect(rig.guardStops.last == false)
+        rig.releaseGuardStart()
+        #expect(answers.isEmpty)
+        #expect(rig.status == .restoreFailed)
+        #expect(rig.disables == 1)
+        rig.fireRetry()
+        #expect(rig.status == .switchedOff)
+        #expect(!rig.holdsHotKey)
+    }
+
+    @Test func aPressWhileAResumedStartWaitsForTheGuardIsLeftToTheSystemSwitcherWhenItsOn() {
+        let rig = HandBackRig()
+        defer { rig.finish() }
+        rig.takeShortcut()
+        rig.restores = [stuck]
+        rig.controller.pause()
+        rig.holdGuardStart = true
+        rig.controller.start(request: .resume) { _ in }
+        rig.systemSwitcherIsOn = true
+        rig.hotKeys.onPress?(.next)
+        #expect(!rig.controller.isSessionActive)
+        #expect(rig.systemReads == [false])
     }
 }

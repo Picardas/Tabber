@@ -410,12 +410,20 @@ final class SwitcherController: SessionHost {
     /// Asynchronous: the helper (TabberGuard) has to say it's ready first. `completion`
     /// gets the status, once, unless a later `start` supersedes this one. Safe to call
     /// again to retry.
-    func start(blocked: ShortcutStatus? = nil, completion: @escaping @MainActor (ShortcutStatus) -> Void = { _ in }) {
+    func start(blocked: ShortcutStatus? = nil, request: HandBack.Request = .automatic,
+               completion: @escaping @MainActor (ShortcutStatus) -> Void = { _ in }) {
         // Tabber is keeping ⌘⇥ only until the system switcher turns back on: no guard or takeover
-        // runs over that, and the start is a try at finishing it instead.
-        if pendingHandBack != nil {
-            retryHandBack()
-            return completion(shortcut.status)
+        // runs over that, unless the user resumes (`HandBack.start`), and the start is a try at
+        // finishing it instead.
+        if let pending = pendingHandBack {
+            switch HandBack.start(request: request, blocked: blocked != nil) {
+            case .retryRestore:
+                retryHandBack()
+                return completion(shortcut.status)
+            case .takeOver:
+                Self.log.notice("Taking ⌘⇥ back over a hand-back to \(String(describing: pending.final), privacy: .public)")
+                dropHandBack()
+            }
         }
         guard !ownsShortcut else { return completion(.owned) }
         if !started {
@@ -455,10 +463,14 @@ final class SwitcherController: SessionHost {
     }
 
     /// The rest of `start`, once the helper has answered. A failed takeover's own restore is
-    /// backed by the ready helper's EOF (`stopGuard()`), so its result isn't needed here.
+    /// backed by the ready helper's EOF (`stopGuard()`), so its result isn't needed here. Over a hot
+    /// key Tabber still holds (Resume during a hand-back), a takeover that fails hands ⌘⇥ back
+    /// (`handBackAfterRetake`) rather than leaving the hot key behind.
     private func takeOver(guardReady: Bool) -> ShortcutStatus {
+        let retaking = hotKeys.hasSwitcherRegistration
         guard guardReady else {
             Self.log.error("Leaving ⌘⇥ to the system switcher: TabberGuard isn't ready")
+            if retaking { return handBackAfterRetake(to: .unprotected, afterGiveBack: GuardLossPolicy.afterGiveBack(lossesUsedUp: isGuardLossesUsedUp)) }
             // The system switcher wasn't touched by this start (a restore that failed at launch is
             // retried by the app delegate).
             stopGuard(restored: true)
@@ -466,6 +478,7 @@ final class SwitcherController: SessionHost {
             return .unprotected
         }
         guard dependencies.disableNativeSwitcher() else {
+            if retaking { return handBackAfterRetake(to: .takenElsewhere, afterGiveBack: nil) }
             stopGuard()
             shortcut.status = .takenElsewhere
             return .takenElsewhere
@@ -481,6 +494,17 @@ final class SwitcherController: SessionHost {
         Self.log.notice("Owns ⌘⇥")
         if dependencies.performReadAhead { warmWindowDetails() }
         return .owned
+    }
+
+    /// A takeover over Tabber's still-registered hot key failed: ⌘⇥ is handed back as Pause and
+    /// give-back do, so the hot key goes only once the system switcher is back on. Done at once, it's
+    /// reported by the start's completion alone; still pending, `afterGiveBack` is reported when it's
+    /// done (`onGaveBack`), as for a give-back.
+    private func handBackAfterRetake(to final: ShortcutStatus,
+                                     afterGiveBack: GuardLossPolicy.AfterGiveBack?) -> ShortcutStatus {
+        handBack(to: final, afterGiveBack: nil)
+        pendingHandBack?.afterGiveBack = afterGiveBack
+        return shortcut.status
     }
 
     /// The helper ended while Tabber has ⌘⇥. It may have turned the system switcher
@@ -600,6 +624,15 @@ final class SwitcherController: SessionHost {
         pending.retry.reset()
         pendingHandBack = pending
         handBackRetryFired()
+    }
+
+    /// Ends the pending hand-back unfinished: the user chose Tabber's ⌘⇥ again. Its hot key stays
+    /// registered for the start that follows (`takeOver`).
+    private func dropHandBack() {
+        cancelHandBackRetry?()
+        cancelHandBackRetry = nil
+        pendingHandBack = nil
+        handBackAfterSession = false
     }
 
     /// Pauses Tabber's ⌘⇥ takeover. Resuming is the owner's `start(blocked:)`, with its
