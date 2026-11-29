@@ -166,14 +166,23 @@ nonisolated enum NativeSwitcher {
     @discardableResult
     @MainActor
     static func restore() -> Bool {
+        restoreReport().everythingBack
+    }
+
+    /// `restore()`, with ⌘⇥'s hot keys (1 and 2) told apart from hot key 27, so giving ⌘⇥ back
+    /// depends only on ⌘⇥'s own restore (`HandBack`). Decided by the calls' errors alone: the state
+    /// isn't read back, so a misreading can never keep Tabber's hot key beside a working system switcher.
+    @MainActor
+    static func restoreReport() -> NativeSwitcherRestore {
         _ = windowCycleLedger?.restoreAll()
-        guard let ledger else { return false }
+        let windowCycleBack = !(windowCycleLedger?.hasMarker ?? false)
+        guard let ledger else { return NativeSwitcherRestore(shortcutBack: false, windowCycleBack: windowCycleBack) }
         for failure in ledger.restore() {
             log.error("""
                 Restoring symbolic hot key \(failure.id, privacy: .public) failed: \(failure.error, privacy: .public)
                 """)
         }
-        return !ledger.hasMarker && !(windowCycleLedger?.hasMarker ?? false)
+        return NativeSwitcherRestore(shortcutBack: !ledger.hasMarker, windowCycleBack: windowCycleBack)
     }
 
     /// A failed takeover turns ⌘⇥ straight back on; if that failed too it may be off

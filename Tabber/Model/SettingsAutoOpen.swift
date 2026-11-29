@@ -8,7 +8,8 @@ nonisolated enum SettingsAutoOpen {
         switch status {
         // Unprotected is retried first; the app delegate opens Settings once that gives up.
         case .starting, .owned, .switchedOff, .unprotected: return false
-        case .takenElsewhere, .safeMode: return true
+        // Tabber kept ⌘⇥ because macOS's switcher wouldn't turn back on: crash protection is gone.
+        case .takenElsewhere, .safeMode, .restoreFailed: return true
         case let .untested(major): return notifiedUntestedMajor != major
         }
     }

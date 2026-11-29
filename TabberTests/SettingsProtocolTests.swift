@@ -73,7 +73,7 @@ private func json(_ object: [String: Any]) throws -> String {
 
     @Test func everyShortcutStatusSurvivesTheLine() throws {
         let all: [ShortcutStatus] = [.starting, .owned, .takenElsewhere, .switchedOff, .untested(major: 28),
-                                     .safeMode(crashes: 2), .safeMode(crashes: 5), .unprotected]
+                                     .safeMode(crashes: 2), .safeMode(crashes: 5), .unprotected, .restoreFailed]
         for status in all {
             var state = sampleState
             state.shortcut = status
@@ -243,6 +243,8 @@ private func json(_ object: [String: Any]) throws -> String {
         #expect(state(#"{"case":"safeMode","crashes":-1}"#) == nil)
         #expect(state(#"{"case":"untested","crashes":2}"#) == nil)
         #expect(state(#"{"case":"melting"}"#) == nil)
+        #expect(state(#"{"case":"restoreFailed"}"#) != nil)
+        #expect(state(#"{"case":"restoreFailed","crashes":2}"#) == nil)
         #expect(decode(MessageToSettings.self, base.replacingOccurrences(of: #""received":0"#, with: #""received":-1"#)
             .replacingOccurrences(of: "SHORTCUT", with: #"{"case":"owned"}"#)) == nil)
         #expect(decode(MessageToSettings.self, base.replacingOccurrences(of: #""enabled""#, with: #""maybe""#)

@@ -17,7 +17,7 @@ import Testing
         #expect(!paused.toggledPaused)
 
         for status: ShortcutStatus in [.starting, .owned, .takenElsewhere, .untested(major: 27),
-                                       .safeMode(crashes: 2), .unprotected] {
+                                       .safeMode(crashes: 2), .unprotected, .restoreFailed] {
             let active = StatusBarState(showMenuBarIcon: true, status: status)
             #expect(!active.isPaused, "\(status)")
             #expect(!active.appearsDisabled, "\(status)")

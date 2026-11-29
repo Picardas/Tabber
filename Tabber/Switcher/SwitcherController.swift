@@ -102,13 +102,22 @@ final class SwitcherController: SessionHost {
         var guardStop: ((_ restored: Bool?) -> Void)? = nil
         var guardSetOnLost: ((@escaping () -> Void) -> Void)? = nil
         var disableNativeSwitcher: () -> Bool = { NativeSwitcher.disable() }
-        var restoreNativeSwitcher: () -> Bool = { NativeSwitcher.restore() }
+        var restoreNativeSwitcher: () -> NativeSwitcherRestore = { NativeSwitcher.restoreReport() }
         var reassertNativeSwitcher: () -> Bool = { NativeSwitcher.reassert() }
         var systemSwitcherIsOn: () -> Bool? = { NativeSwitcher.systemSwitcherIsOn }
         var onActivate: ((_ item: SwitcherItemID, _ restore: RestoreAction) -> Void)? = nil
         var onHide: ((pid_t) -> Void)? = nil
         var onCancelPendingActivation: (() -> Void)? = nil
         var performReadAhead: Bool = true
+        /// Runs `retry` on the main thread after `after` seconds (`HandBackRetry`); returns what cancels it.
+        var scheduleHandBackRetry: (_ after: Double, _ retry: @escaping @MainActor () -> Void) -> () -> Void = {
+            delay, retry in
+            let task = Task { @MainActor in
+                guard (try? await Task.sleep(for: .seconds(delay))) != nil else { return }
+                retry()
+            }
+            return { task.cancel() }
+        }
     }
 
     private enum AppEntry {
@@ -140,8 +149,9 @@ final class SwitcherController: SessionHost {
     /// be kept running), with what its owner does next (`GuardLossPolicy.afterGiveBack`): retry
     /// as after a failed start, or, once the losses are used up, leave ⌘⇥ with macOS and say so.
     var onGaveBack: (@MainActor (GuardLossPolicy.AfterGiveBack) -> Void)?
-    /// Called when ⌘⇥ turns out to be someone else's after Tabber had it (a reassert failed), with the
-    /// new status, so its owner opens Settings to say so.
+    /// Called when ⌘⇥ changed hands in a way Settings must say, with the new status: it turned out to
+    /// be someone else's after Tabber had it (a reassert failed), or Tabber had to keep it because the
+    /// system switcher wouldn't turn back on (`.restoreFailed`). Its owner opens Settings.
     var onShortcutLost: (@MainActor (ShortcutStatus) -> Void)?
     /// Called when the user presses ⌘, while the switcher is open, so its owner opens Settings.
     var onOpenSettings: (@MainActor () -> Void)?
@@ -163,6 +173,21 @@ final class SwitcherController: SessionHost {
     private var startGeneration = 0
     /// Whether a `start` is waiting for the guard's answer.
     private var startPending = false
+
+    /// ⌘⇥ is being given back, but the system switcher wouldn't turn back on (`HandBack`): Tabber's
+    /// hot key is kept until a restore works, and then the status becomes `final`.
+    private struct PendingHandBack {
+        var final: ShortcutStatus
+        /// For a give-back: what its owner does once it's done (`onGaveBack`); nil for Pause.
+        var afterGiveBack: GuardLossPolicy.AfterGiveBack?
+        var retry = HandBackRetry()
+    }
+    /// The hand-back waiting for a restore that works; nil when there's none.
+    private var pendingHandBack: PendingHandBack?
+    /// Cancels the scheduled retry of `pendingHandBack`.
+    private var cancelHandBackRetry: (() -> Void)?
+    /// A retry came during a session; it runs when the session ends.
+    private var handBackAfterSession = false
 
     /// ⌘⇥, ⌘⇧⇥ and the session keys.
     private let hotKeys: HotKeys
@@ -281,6 +306,7 @@ final class SwitcherController: SessionHost {
     }
 
     isolated deinit {
+        cancelHandBackRetry?()
         stopTick()
         warmTask?.cancel()
         warmTask = nil
@@ -303,6 +329,8 @@ final class SwitcherController: SessionHost {
     /// Cancels any active session, stops timers and taps, and removes observers/panel for clean teardown in tests.
     func tearDown() {
         if runner.isActive { send(.cancel) }
+        cancelHandBackRetry?()
+        cancelHandBackRetry = nil
         stopTick()
         warmTask?.cancel()
         warmTask = nil
@@ -382,6 +410,12 @@ final class SwitcherController: SessionHost {
     /// gets the status, once, unless a later `start` supersedes this one. Safe to call
     /// again to retry.
     func start(blocked: ShortcutStatus? = nil, completion: @escaping @MainActor (ShortcutStatus) -> Void = { _ in }) {
+        // Tabber is keeping ⌘⇥ only until the system switcher turns back on: no guard or takeover
+        // runs over that, and the start is a try at finishing it instead.
+        if pendingHandBack != nil {
+            retryHandBack()
+            return completion(shortcut.status)
+        }
         guard !ownsShortcut else { return completion(.owned) }
         if !started {
             started = true
@@ -419,7 +453,8 @@ final class SwitcherController: SessionHost {
         }
     }
 
-    /// The rest of `start`, once the helper has answered.
+    /// The rest of `start`, once the helper has answered. A failed takeover's own restore is
+    /// backed by the ready helper's EOF (`stopGuard()`), so its result isn't needed here.
     private func takeOver(guardReady: Bool) -> ShortcutStatus {
         guard guardReady else {
             Self.log.error("Leaving ⌘⇥ to the system switcher: TabberGuard isn't ready")
@@ -489,15 +524,80 @@ final class SwitcherController: SessionHost {
     }
 
     /// The helper can't be kept running (its losses are used up, or a restart isn't ready):
-    /// ⌘⇥ goes back to the system switcher, as a crash would otherwise leave none.
+    /// ⌘⇥ goes back to the system switcher, as a crash would otherwise leave none. Tabber's hot key
+    /// goes only once the system switcher is back on (`handBack`); `onGaveBack` is called then.
     func giveBack() {
         Self.log.error("Giving ⌘⇥ back to the system switcher: TabberGuard can't be kept running")
         cancelPendingActivation()
         if runner.isActive { send(.cancel) }
-        hotKeys.unregisterSwitcher()
-        stopGuard(restored: dependencies.restoreNativeSwitcher())
-        shortcut.status = .unprotected
-        onGaveBack?(GuardLossPolicy.afterGiveBack(lossesUsedUp: isGuardLossesUsedUp))
+        handBack(to: .unprotected, afterGiveBack: GuardLossPolicy.afterGiveBack(lossesUsedUp: isGuardLossesUsedUp))
+    }
+
+    /// Lets go of ⌘⇥ for the system switcher, turning it back on first (`HandBack`): if that fails,
+    /// Tabber keeps its hot key and answers ⌘⇥ (a press is left to the system switcher whenever it
+    /// reads on), says `.restoreFailed`, and tries again on `HandBackRetry`'s schedule. Once a
+    /// restore works, the status becomes `final`, and a give-back is reported (`onGaveBack`).
+    private func handBack(to final: ShortcutStatus, afterGiveBack: GuardLossPolicy.AfterGiveBack?) {
+        let retrying = pendingHandBack != nil
+        let restore = dependencies.restoreNativeSwitcher()
+        for step in HandBack.steps(restore: restore, retrying: retrying,
+                                   holdsHotKey: hotKeys.hasSwitcherRegistration) {
+            switch step {
+            case .unregister:
+                hotKeys.unregisterSwitcher()
+            case let .stopGuard(quit):
+                stopGuard(restored: quit)
+            case .finish:
+                let tries = pendingHandBack.map { $0.retry.attempts + 1 }
+                cancelHandBackRetry?()
+                cancelHandBackRetry = nil
+                pendingHandBack = nil
+                handBackAfterSession = false
+                shortcut.status = final
+                if let tries {
+                    Self.log.notice("System switcher back on after \(tries, privacy: .public) tries; ⌘⇥ given back")
+                }
+                if let afterGiveBack { onGaveBack?(afterGiveBack) }
+            case .keepAnswering:
+                var pending = pendingHandBack ?? PendingHandBack(final: final, afterGiveBack: afterGiveBack)
+                pending.final = final
+                pending.afterGiveBack = afterGiveBack
+                let delay = pending.retry.next()
+                pendingHandBack = pending
+                shortcut.status = .restoreFailed
+                cancelHandBackRetry?()
+                cancelHandBackRetry = dependencies.scheduleHandBackRetry(delay) { [weak self] in
+                    self?.handBackRetryFired()
+                }
+            case .tellUser:
+                Self.log.error("Turning the system switcher back on failed; keeping ⌘⇥ until it works (no crash protection)")
+                onShortcutLost?(.restoreFailed)
+            }
+        }
+    }
+
+    /// A scheduled retry of the pending hand-back: now, or once the open session ends.
+    private func handBackRetryFired() {
+        cancelHandBackRetry = nil
+        guard let pending = pendingHandBack else { return }
+        switch HandBack.retryTiming(sessionActive: runner.isActive) {
+        case .afterSession:
+            handBackAfterSession = true
+            Self.log.debug("Giving ⌘⇥ back after the session")
+        case .now:
+            handBack(to: pending.final, afterGiveBack: pending.afterGiveBack)
+        }
+    }
+
+    /// Settings' Try Again while Tabber keeps ⌘⇥ for a system switcher that wouldn't turn back on:
+    /// tries the restore now, and the schedule starts over.
+    func retryHandBack() {
+        guard var pending = pendingHandBack else { return }
+        cancelHandBackRetry?()
+        cancelHandBackRetry = nil
+        pending.retry.reset()
+        pendingHandBack = pending
+        handBackRetryFired()
     }
 
     /// Pauses Tabber's ⌘⇥ takeover. Resuming is the owner's `start(blocked:)`, with its
@@ -508,9 +608,8 @@ final class SwitcherController: SessionHost {
         startGeneration += 1
         startPending = false
         restartGuardAfterSession = false
-        hotKeys.unregisterSwitcher()
-        stopGuard(restored: dependencies.restoreNativeSwitcher())
-        shortcut.status = .switchedOff
+        // Tabber's hot key goes once the system switcher is back on (`handBack`).
+        handBack(to: .switchedOff, afterGiveBack: nil)
         Self.log.notice("Paused ⌘⇥ takeover")
     }
 
@@ -1044,6 +1143,10 @@ final class SwitcherController: SessionHost {
         Self.log.info("\(self.tickCount.line, privacy: .public)")
         if restartGuardAfterSession {
             DispatchQueue.main.async { [weak self] in self?.restartGuard() }
+        }
+        if handBackAfterSession {
+            handBackAfterSession = false
+            DispatchQueue.main.async { [weak self] in self?.handBackRetryFired() }
         }
         if let screenObserver { dependencies.defaultCenter.removeObserver(screenObserver) }
         screenObserver = nil

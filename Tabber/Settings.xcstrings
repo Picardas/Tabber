@@ -295,6 +295,10 @@
       "comment" : "Validation message under Cycle backward when a recorded shortcut conflicts with another switcher key.",
       "extractionState" : "manual"
     },
+    "The macOS app switcher couldn’t be turned back on, so Tabber keeps handling ⌘⇥ for now, without its crash protection." : {
+      "comment" : "Warning in Settings: Tabber tried to give ⌘⇥ back to macOS (its crash protection kept failing, or Pause) but turning the macOS switcher back on failed. Tabber keeps answering ⌘⇥ and retries by itself; Try Again retries now.",
+      "extractionState" : "manual"
+    },
     "Try Again" : {
       "comment" : "Button: tries again to take ⌘⇥ for Tabber.",
       "extractionState" : "manual"

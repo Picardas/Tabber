@@ -13,6 +13,7 @@ OUT="${HARNESS_DIR:-$REPO/.build/harness}"
 APP_ONLY=(
     BundleSecurityAndHelpersTests
     DockGlassTests
+    SwitcherControllerHandBackTests
     SystemSeamsTests
 )
 

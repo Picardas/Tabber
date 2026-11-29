@@ -62,7 +62,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // ⌘⇥ given back because TabberGuard couldn't be kept running: a restart that wasn't ready is
         // retried like a start without it; once it ended unexpectedly three times, ⌘⇥ stays with macOS.
         switcher.onGaveBack = { [weak self] in self?.gaveBack($0) }
-        // ⌘⇥ taken back by something else after Tabber had it: Settings says so, with Try Again.
+        // ⌘⇥ taken back by something else after Tabber had it, or kept by Tabber because the system
+        // switcher wouldn't turn back on: Settings says so, with Try Again.
         switcher.onShortcutLost = { [weak self] _ in self?.openSettingsIfNeeded(firstLaunch: false) }
         statusBar = StatusBarController(
             shortcut: switcher.shortcut,
@@ -209,6 +210,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusBar?.stop()
         statusBar = nil
         if isOwner {
+            if switcher?.shortcut.status == .restoreFailed {
+                Self.log.notice("Quitting with ⌘⇥ possibly off; the next launch restores it")
+            }
             NativeSwitcher.restore()
             launchGuard.cleanExit()
             // Tries the restore again if that failed, and tells the helper it's a clean
@@ -240,6 +244,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Any scheduled retry gives way to it, and the retries and TabberGuard's losses start over.
     private func retakeShortcut() {
         guard let switcher, !terminating else { return }
+        // Tabber kept ⌘⇥ because the system switcher wouldn't turn back on: Try Again tries that now.
+        if switcher.shortcut.status == .restoreFailed { return switcher.retryHandBack() }
         switch switcher.shortcut.status {
         case .safeMode: launchGuard.reset()
         case .switchedOff: UserDefaults.standard.removeObject(forKey: PrefKey.disableTakeover)

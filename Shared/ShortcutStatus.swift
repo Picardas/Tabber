@@ -15,11 +15,15 @@ nonisolated enum ShortcutStatus: Equatable, Sendable {
     /// TabberGuard, which gives ⌘⇥ back if Tabber crashes, didn't start, so ⌘⇥ was
     /// left to the system switcher. Tried again a few times (`UnprotectedRetry`).
     case unprotected
+    /// Giving ⌘⇥ back to the system switcher (TabberGuard lost for good, or Pause) failed:
+    /// turning it back on returned an error. So Tabber keeps answering ⌘⇥, without TabberGuard,
+    /// and tries again (`HandBack`, `HandBackRetry`); Try Again tries now.
+    case restoreFailed
 
     /// Whether Settings offers a button: try again, or (switched off) turn it back on.
     var canRetry: Bool {
         switch self {
-        case .takenElsewhere, .safeMode, .switchedOff, .unprotected: true
+        case .takenElsewhere, .safeMode, .switchedOff, .unprotected, .restoreFailed: true
         case .starting, .owned, .untested: false
         }
     }
@@ -28,7 +32,7 @@ nonisolated enum ShortcutStatus: Equatable, Sendable {
     var hasMessage: Bool {
         switch self {
         case .starting, .owned: false
-        case .takenElsewhere, .switchedOff, .untested, .safeMode, .unprotected: true
+        case .takenElsewhere, .switchedOff, .untested, .safeMode, .unprotected, .restoreFailed: true
         }
     }
 }
@@ -45,7 +49,7 @@ nonisolated extension ShortcutStatus: Codable {
     }
 
     private enum Kind: String, Codable {
-        case starting, owned, takenElsewhere, switchedOff, untested, safeMode, unprotected
+        case starting, owned, takenElsewhere, switchedOff, untested, safeMode, unprotected, restoreFailed
     }
 
     init(from decoder: any Decoder) throws {
@@ -58,13 +62,14 @@ nonisolated extension ShortcutStatus: Codable {
         case .safeMode:
             try StrictKeys.check(decoder, allowed: [CodingKeys.kind.rawValue, CodingKeys.crashes.rawValue])
             self = .safeMode(crashes: try Self.count(container, .crashes))
-        case .starting, .owned, .takenElsewhere, .switchedOff, .unprotected:
+        case .starting, .owned, .takenElsewhere, .switchedOff, .unprotected, .restoreFailed:
             try StrictKeys.check(decoder, allowed: [CodingKeys.kind.rawValue])
             switch kind {
             case .owned: self = .owned
             case .takenElsewhere: self = .takenElsewhere
             case .switchedOff: self = .switchedOff
             case .unprotected: self = .unprotected
+            case .restoreFailed: self = .restoreFailed
             default: self = .starting
             }
         }
@@ -78,6 +83,7 @@ nonisolated extension ShortcutStatus: Codable {
         case .takenElsewhere: try container.encode(Kind.takenElsewhere, forKey: .kind)
         case .switchedOff: try container.encode(Kind.switchedOff, forKey: .kind)
         case .unprotected: try container.encode(Kind.unprotected, forKey: .kind)
+        case .restoreFailed: try container.encode(Kind.restoreFailed, forKey: .kind)
         case let .untested(major):
             try container.encode(Kind.untested, forKey: .kind)
             try container.encode(major, forKey: .major)
