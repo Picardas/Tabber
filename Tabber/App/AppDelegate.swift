@@ -28,6 +28,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var terminating = false
     /// Leaves safe mode once its 10 minutes are up; canceled by Try Again, Pause or quitting.
     private var safeModeEnd: Task<Void, Never>?
+    /// Waiting for an unverified copy the user chose to quit, before deciding again; canceled by quitting.
+    private var ownershipTask: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         #if DEBUG
@@ -36,10 +38,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         // Before anything reads a preference.
         Preferences.registerDefaults()
-        if let owner = otherOwningInstance() {
-            handOver(to: owner)
-            return
-        }
+        resolveOwnership()
+    }
+
+    /// Everything only the copy that owns ⌘⇥ does: it alone touches the system switcher, its saved
+    /// state and the launch guard's marker, which a same-build copy shares through its preferences.
+    private func becomeOwner() {
+        guard !isOwner else { return }
         isOwner = true
         // Quitting must go through applicationWillTerminate to restore the system switcher.
         ProcessInfo.processInfo.disableSuddenTermination()
@@ -198,6 +203,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         terminating = true
         pendingRetry?.cancel()
         safeModeEnd?.cancel()
+        ownershipTask?.cancel()
         memoryPressure?.cancel()
         // Settings quits when its pipe closes.
         settings?.stop()
@@ -266,26 +272,84 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Only one copy may own ⌘⇥: of this build (Launch Services may start a second) or another
-    /// (Debug has its own bundle ID). Only rivals with a verified matching signing identity are
-    /// considered, and the earliest launched wins.
-    private func otherOwningInstance() -> NSRunningApplication? {
+    /// (Debug has its own bundle ID). Every live rival counts toward ownership, verified or not, and
+    /// the earliest launched wins (`InstanceOwnership`); verification only decides whether this copy
+    /// hands over to that owner or refuses, and refusing never means owning.
+    private func resolveOwnership() {
+        guard !terminating, !isOwner else { return }
         let current = NSRunningApplication.current
         let candidates = TabberIdentity.rivals(of: Bundle.main.bundleIdentifier)
             .flatMap(NSRunningApplication.runningApplications(withBundleIdentifier:))
             .filter { !$0.isTerminated && $0.processIdentifier != current.processIdentifier }
-        guard !candidates.isEmpty else { return nil }
-        let own = Self.signingIdentity(for: nil)
-        let others = candidates.filter { rival in
+        let own = candidates.isEmpty ? nil : Self.signingIdentity(for: nil)
+        let rivals = candidates.map { rival in
             let identity = Self.signingIdentity(for: rival.processIdentifier)
-            let allowed = TabberIdentity.canHandOver(own: own, rival: identity)
-            if !allowed {
-                Self.log.notice("Ignoring rival instance pid=\(rival.processIdentifier, privacy: .public): signing identity mismatch")
+            let check: InstanceOwnership.RivalCheck = if TabberIdentity.canHandOver(own: own, rival: identity) {
+                .verified
+            } else if own == nil || identity == nil {
+                .unreadable
+            } else {
+                .mismatched
             }
-            return allowed
+            return InstanceOwnership.Rival(pid: rival.processIdentifier, launched: rival.launchDate, check: check)
         }
-        let instances = (others + [current]).map { ($0.processIdentifier, $0.launchDate) }
-        let ownerPID = NativeSwitcherLedger.owner(of: instances)
-        return others.first { $0.processIdentifier == ownerPID }
+        let decision = InstanceOwnership.decide(selfPID: current.processIdentifier,
+                                                selfLaunched: current.launchDate, rivals: rivals)
+        switch decision {
+        case .own:
+            becomeOwner()
+        case let .handOver(pid):
+            guard let owner = candidates.first(where: { $0.processIdentifier == pid }) else { return NSApp.terminate(nil) }
+            handOver(to: owner)
+        case let .blocked(pid, check):
+            guard let owner = candidates.first(where: { $0.processIdentifier == pid }) else { return NSApp.terminate(nil) }
+            Self.log.notice("""
+                Not taking ⌘⇥: an earlier copy pid=\(pid, privacy: .public) owns it and failed verification \
+                (\(String(describing: check), privacy: .public))
+                """)
+            askAboutOtherCopy(owner, check: check)
+        }
+    }
+
+    /// An earlier copy that couldn't be verified owns ⌘⇥: the user keeps it (this copy quits) or
+    /// quits it, and then ownership is decided again from scratch. Nothing shared is touched meanwhile.
+    private func askAboutOtherCopy(_ owner: NSRunningApplication, check: InstanceOwnership.RivalCheck) {
+        let choice = OtherCopyAlert.run(rivalName: owner.localizedName ?? "Tabber",
+                                        rivalPath: owner.bundleURL?.path, check: check)
+        guard choice == .useThis, !terminating else { return NSApp.terminate(nil) }
+        ownershipTask = Task { [weak self] in
+            owner.terminate()
+            guard let self else { return }
+            let quit = await self.waitForTermination(of: owner, timeout: .seconds(10))
+            guard !Task.isCancelled, !self.terminating else { return }
+            if !quit {
+                Self.log.notice("The other copy pid=\(owner.processIdentifier, privacy: .public) didn't quit in time")
+            }
+            // Other copies may have started or ended meanwhile: every check is made again.
+            self.resolveOwnership()
+        }
+    }
+
+    /// Whether `app` ended within `timeout`, told by `NSWorkspace` rather than polled.
+    private func waitForTermination(of app: NSRunningApplication, timeout: Duration) async -> Bool {
+        let pid = app.processIdentifier
+        let center = NSWorkspace.shared.notificationCenter
+        let (ended, continuation) = AsyncStream.makeStream(of: Void.self)
+        let token = center.addObserver(of: NSWorkspace.shared, for: .didTerminateApplication) { message in
+            if message.application.processIdentifier == pid { continuation.yield() }
+        }
+        let deadline = Task {
+            try? await Task.sleep(for: timeout)
+            continuation.finish()
+        }
+        defer {
+            center.removeObserver(token)
+            deadline.cancel()
+        }
+        // Checked once observing, so an end between terminate() and here isn't missed.
+        if app.isTerminated { return true }
+        for await _ in ended { return true }
+        return app.isTerminated
     }
 
     /// Reads a running process's code-signing identity (`nil` for this process), checking

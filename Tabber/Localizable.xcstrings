@@ -4,6 +4,12 @@
     "%@ %lld" : {
       "comment" : "Windows mode: an untitled window's label, the app's name and its window number among that app's windows, e.g. \"Notes 2\"."
     },
+    "%@ is already running" : {
+      "comment" : "Alert title when another copy of Tabber that can't be verified is running; the name is that copy's, e.g. Tabber or Tabber Debug."
+    },
+    "Keep Other Copy" : {
+      "comment" : "Other-copy alert button: quits this copy and leaves the running one as it is."
+    },
     "Pause Tabber" : {
       "comment" : "Menu bar item: pauses Tabber and returns Command-Tab to macOS."
     },
@@ -15,6 +21,15 @@
     },
     "Settings…" : {
       "comment" : "Menu bar item: opens Tabber Settings."
+    },
+    "Tabber couldn’t confirm that the copy at %@ is the same app as this one, so this copy won’t take over ⌘⇥. Quit the other copy to use this one." : {
+      "comment" : "Other-copy alert: the running copy's signature doesn't match this one's; the placeholder is its path."
+    },
+    "Use This Copy" : {
+      "comment" : "Other-copy alert button: quits the running copy and uses this one."
+    },
+    "another location" : {
+      "comment" : "Other-copy alert: stands in for the running copy's path when it's unknown."
     },
     "process switcher list" : {
       "comment" : "VoiceOver's name for the switcher's list of apps, as it says it for the Dock's own switcher."

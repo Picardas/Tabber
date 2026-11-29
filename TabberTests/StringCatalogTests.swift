@@ -13,7 +13,8 @@ struct StringCatalogTests {
     private static func required(in source: StringCatalog.Source) -> [String] {
         switch source {
         case .tabber:
-            ["process switcher list", "%@ %lld"]
+            ["process switcher list", "%@ %lld", "%@ is already running",
+             "Tabber couldn’t confirm that the copy at %@ is the same app as this one, so this copy won’t take over ⌘⇥. Quit the other copy to use this one."]
         case .settings:
             ["Warning: %@",
              "Tabber doesn’t support macOS %lld yet, so ⌘⇥ uses the macOS app switcher.",
