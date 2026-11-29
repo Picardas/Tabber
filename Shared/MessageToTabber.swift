@@ -14,7 +14,7 @@ nonisolated enum MessageToTabber: Equatable, Sendable {
     /// *Pause switching*: pause or resume taking ⌘⇥ (`PrefKey.disableTakeover`).
     case setPaused(Bool)
     /// Settings is recording a new backward-cycling shortcut (suspends symbolic hot key 27
-    /// while listening so ⌘` / ⌘§ reach the recorder).
+    /// while listening, when `WindowCycleGate` allows it, so ⌘` / ⌘§ reach the recorder).
     case setRecordingShortcut(Bool)
     /// *Quit Tabber*.
     case quitTabber

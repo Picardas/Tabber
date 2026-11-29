@@ -192,6 +192,17 @@ private func layout(_ table: [UInt32: String]) -> (UInt32) -> String? {
                                                     suspendedWindowCycle: true))
     }
 
+    @Test func recorderMayCaptureOnlyCommandShortcutsOrAnUnknownHotKey() {
+        let command = SessionKeys.cgsCommandMask
+        #expect(SessionKeys.recorderMayCapture(windowCycleHotKey: (50, command)))
+        #expect(SessionKeys.recorderMayCapture(windowCycleHotKey: (50, command | SessionKeys.cgsShiftMask)))
+        // ⌃F4: no ⌘, so never a backward shortcut.
+        #expect(!SessionKeys.recorderMayCapture(windowCycleHotKey: (118, SessionKeys.cgsControlMask)))
+        // A modifier the recorder can't produce.
+        #expect(!SessionKeys.recorderMayCapture(windowCycleHotKey: (50, command | 1 << 23)))
+        #expect(SessionKeys.recorderMayCapture(windowCycleHotKey: nil))
+    }
+
     @Test func aRealActionWinsOverASwallowedKeyOnTheSameCode() {
         let bindings = SessionKeys.bindings(quitKeyCode: 12, hideKeyCode: 4, swallowKeyCodes: [12])
         #expect(!bindings.contains { $0.action == .swallow && $0.keyCode == 12 })

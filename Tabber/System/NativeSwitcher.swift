@@ -20,6 +20,9 @@ nonisolated enum NativeSwitcher {
     private static let log = Logger(category: "NativeSwitcher")
 
     @MainActor private static var windowCycleGuard: (Bool) -> Void = { _ in }
+    /// Whether ⌘⇥ is Tabber's and a ready TabberGuard would turn hot key 27 back on if Tabber died.
+    /// False until `setWindowCycleGuard` connects it, so nothing is suspended without a guard.
+    @MainActor private static var windowCycleIsGuarded: () -> Bool = { false }
     @MainActor private static let windowCycleLedger: WindowCycleHotKeyLedger? = {
         guard functionsFound, let setEnabled, let isEnabled else { return nil }
         return WindowCycleHotKeyLedger(
@@ -38,9 +41,12 @@ nonisolated enum NativeSwitcher {
         )
     }()
 
-    /// Connects `TabberGuard` so it arms/disarms crash recovery for symbolic hot key 27.
-    @MainActor static func setWindowCycleGuard(_ handler: @escaping (Bool) -> Void) {
+    /// Connects `TabberGuard` so it arms/disarms crash recovery for symbolic hot key 27, and
+    /// `isGuarded`, which says whether a ready guard is behind an owned ⌘⇥ (`WindowCycleGate`).
+    @MainActor static func setWindowCycleGuard(_ handler: @escaping (Bool) -> Void,
+                                               isGuarded: @escaping () -> Bool) {
         windowCycleGuard = handler
+        windowCycleIsGuarded = isGuarded
         if let windowCycleLedger, windowCycleLedger.hasMarker {
             handler(true)
         }
@@ -80,10 +86,14 @@ nonisolated enum NativeSwitcher {
     }
 
     /// Current virtual key code and CGS modifier flags for symbolic hot key 27
-    /// ("Move focus to next window"), or nil if unavailable or on an untested macOS.
+    /// ("Move focus to next window"), or nil if unavailable, switched off (`switcher.disableTakeover`)
+    /// or on an untested macOS (`WindowCycleGate.readBlock`).
     /// Queries `CGSGetSymbolicHotKeyValue` regardless of whether hot key 27 is enabled.
     static func windowCycleHotKey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard TakeoverGate.supportedMajors.contains(MacOS.major), let getValue else { return nil }
+        guard WindowCycleGate.readBlock(osMajor: MacOS.major, isDisabled: takeoverSwitchedOff,
+                                        hasSymbol: getValue != nil) == nil,
+              let getValue
+        else { return nil }
         var character: UInt16 = 0
         var keyCode: UInt16 = 0
         var modifiers: UInt32 = 0
@@ -92,23 +102,48 @@ nonisolated enum NativeSwitcher {
         return (UInt32(keyCode), modifiers)
     }
 
-    /// Temporarily disables macOS's "Move focus to next window" symbolic hot key (27) when
-    /// needed for `reason` (an active switcher session whose backward shortcut overlaps it, or
-    /// Settings recording a new shortcut). Returns whether symbolic hot key 27 is currently
-    /// suspended by Tabber (and thus must be restored when `reason` finishes).
+    /// Temporarily disables macOS's "Move focus to next window" symbolic hot key (27) for
+    /// `reason` (an active switcher session whose backward shortcut overlaps it, or Settings
+    /// recording a new shortcut whose recorder could capture 27's key), only when
+    /// `WindowCycleGate.decide` says so: the kill switch off (not paused), a checked macOS, the
+    /// symbols there, and a ready TabberGuard behind an owned ⌘⇥ to turn it back on if Tabber
+    /// dies. Returns whether symbolic hot key 27 is currently suspended by Tabber (and thus must
+    /// be restored when `reason` finishes).
     @MainActor
     static func suspendWindowCycleHotKeyIfNeeded(
         for reason: WindowCycleSuspensionReason = .session,
         matching bindings: [SessionKeys.Binding]? = nil
     ) -> Bool {
-        let osSupported = TakeoverGate.supportedMajors.contains(MacOS.major)
-        guard osSupported, let windowCycleLedger else { return false }
-        if reason == .session, let bindings {
-            let hotKey = windowCycleHotKey()
-            guard SessionKeys.shouldSuspendWindowCycle(backwardBindings: bindings, windowCycleHotKey: hotKey)
-            else { return false }
+        let decision = WindowCycleGate.decide(for: reason, osMajor: MacOS.major,
+                                              isDisabled: takeoverSwitchedOff,
+                                              hasSymbols: windowCycleLedger != nil,
+                                              isGuarded: windowCycleIsGuarded(),
+                                              backwardBindings: bindings,
+                                              windowCycleHotKey: windowCycleHotKey())
+        guard decision == .suspend, let windowCycleLedger else {
+            let outcome = String(describing: decision)
+            switch reason {
+            case .recording:
+                log.info("""
+                    Leaving symbolic hot key \(moveFocusToNextWindowHotKeyID, privacy: .public) on while \
+                    recording: \(outcome, privacy: .public)
+                    """)
+            case .session where decision != .noOverlap:
+                log.debug("""
+                    Leaving symbolic hot key \(moveFocusToNextWindowHotKeyID, privacy: .public) on for the \
+                    session: \(outcome, privacy: .public)
+                    """)
+            case .session:
+                break
+            }
+            return false
         }
-        return windowCycleLedger.suspend(for: reason, osSupported: osSupported)
+        return windowCycleLedger.suspend(for: reason, osSupported: true)
+    }
+
+    /// The takeover's kill switch (`switcher.disableTakeover`), which Pause also sets, read now.
+    private static var takeoverSwitchedOff: Bool {
+        UserDefaults.standard.bool(forKey: PrefKey.disableTakeover)
     }
 
     /// Re-enables symbolic hot key 27 once no active reason remains (or all reasons on `nil`).

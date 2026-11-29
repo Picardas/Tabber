@@ -92,8 +92,8 @@ final class SwitcherController: SessionHost {
         var readSpaces: ((_ budget: Duration, _ tagCandidates: [CGWindowID], _ smallShownCandidates: [CGWindowID]) -> (SpaceSnapshot?, SpacesReader.StageTimes))? = nil
         var readDetails: ((_ pids: [pid_t], _ launchDates: [pid_t: Date], _ titles: Bool, _ trusted: Bool, _ list: WindowDetails.WindowListCheck, _ budget: Duration) -> WindowDetailsSnapshot?)? = nil
         var windowExists: (CGWindowID) -> Bool = { WindowList.exists($0) }
-        var setWindowCycleGuard: (@escaping (Bool) -> Void) -> Void = {
-            NativeSwitcher.setWindowCycleGuard($0)
+        var setWindowCycleGuard: (@escaping (Bool) -> Void, @escaping () -> Bool) -> Void = {
+            NativeSwitcher.setWindowCycleGuard($0, isGuarded: $1)
         }
         var guardIsReady: (() -> Bool)? = nil
         var guardStart: ((@escaping @MainActor (Bool) -> Void) -> Void)? = nil
@@ -269,9 +269,13 @@ final class SwitcherController: SessionHost {
         let tap = dependencies.scrollTap ?? ScrollTap(store: dependencies.defaults)
         self.scrollTap = tap
         tap.onScroll = { [weak self] in self?.scrolled($0) }
-        dependencies.setWindowCycleGuard { [weak guardRef = shortcutGuard] armed in
+        // Hot key 27 is suspended only while ⌘⇥ is Tabber's and TabberGuard is ready to restore it.
+        dependencies.setWindowCycleGuard({ [weak guardRef = shortcutGuard] armed in
             guardRef?.setWindowCycleArmed(armed)
-        }
+        }, { [weak self] in
+            guard let self else { return false }
+            return self.ownsShortcut && self.isGuardReady
+        })
     }
 
     isolated deinit {

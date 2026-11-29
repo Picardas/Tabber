@@ -105,6 +105,15 @@ nonisolated enum SessionKeys {
         }
     }
 
+    /// Whether Settings' shortcut recorder could capture symbolic hot key 27's key, so 27 has to
+    /// be suspended for it to reach the recorder: ⌘ with only ⇧, ⌥ and ⌃ besides, as a
+    /// `BackwardShortcut` always is. An unknown binding (nil) counts as one it could.
+    static func recorderMayCapture(windowCycleHotKey: (keyCode: UInt32, modifiers: UInt32)?) -> Bool {
+        guard let windowCycleHotKey else { return true }
+        let modifiers = windowCycleHotKey.modifiers
+        return modifiers == modifiers & cgsRelevantModifierMask && (modifiers & cgsCommandMask) != 0
+    }
+
     /// Whether registering `binding` as a Carbon session key may fall back to shared
     /// registration (`kEventHotKeyExclusive == false`) when macOS holds the key.
     /// Non-Tab `.previous` bindings matching symbolic hot key 27 allow shared registration

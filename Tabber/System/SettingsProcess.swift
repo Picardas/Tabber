@@ -278,6 +278,7 @@ final class SettingsProcess {
         case let .setRecordingShortcut(recording):
             isRecordingShortcut = recording
             if recording {
+                // May decline (`WindowCycleGate`): the recorder then runs with hot key 27 on.
                 _ = NativeSwitcher.suspendWindowCycleHotKeyIfNeeded(for: .recording)
             } else {
                 NativeSwitcher.restoreWindowCycleHotKey(for: .recording)
