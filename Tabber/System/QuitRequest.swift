@@ -10,7 +10,7 @@ import Synchronization
 /// Off the main thread on a serial queue: a stopped or hung app can't hold Tabber up.
 /// Sent only while `generation` is still the one it was asked under and the app is still
 /// running with that pid.
-nonisolated enum MenuQuit {
+nonisolated enum QuitRequest {
     /// How a quit request went.
     enum Outcome: Sendable, Equatable {
         /// The quit request was sent (the app may still ask about saving).
@@ -21,9 +21,9 @@ nonisolated enum MenuQuit {
         case stale
     }
 
-    private static let log = Logger(category: "MenuQuit")
+    private static let log = Logger(category: "QuitRequest")
     /// Q's quit requests, one at a time.
-    private static let queue = DispatchQueue(label: "com.picardas.Tabber.MenuQuit", qos: .userInitiated,
+    private static let queue = DispatchQueue(label: "com.picardas.Tabber.QuitRequest", qos: .userInitiated,
                                              autoreleaseFrequency: .workItem)
     /// Bumped when a session begins: a request still queued from an earlier one is dropped.
     private static let current = Atomic<Int>(0)

@@ -218,7 +218,7 @@ final class SwitcherController: SessionHost {
     /// hiding or quitting the app in front makes macOS activate another one, and a save prompt brings
     /// its app forward. Anything else still ends it.
     private var allowance = ActivationAllowance()
-    /// The session's token for Q's and W's presses (`MenuQuit`, `WindowDetails.close`): one from an earlier session is dropped.
+    /// The session's token for Q's and W's presses (`QuitRequest`, `WindowDetails.close`): one from an earlier session is dropped.
     private var sessionGeneration = 0
     /// Q's and W's presses under way, and what decides them (`SessionActions`).
     private var actions = SessionActions()
@@ -929,7 +929,7 @@ final class SwitcherController: SessionHost {
     /// comes before `.end` in the same batch, and both presses capture what they need.
     private func clearSessionData() {
         actions = SessionActions()
-        sessionGeneration = MenuQuit.newGeneration()
+        sessionGeneration = QuitRequest.newGeneration()
         WindowDetails.setCloseGeneration(sessionGeneration)
         transientWatch = TransientWatch()
         sessionApps = [:]
@@ -1134,7 +1134,7 @@ final class SwitcherController: SessionHost {
         modifierCommitDisabled = dependencies.defaults.bool(forKey: PrefKey.disableModifierCommit)
         allowance = ActivationAllowance()
         actions = SessionActions()
-        sessionGeneration = MenuQuit.newGeneration()
+        sessionGeneration = QuitRequest.newGeneration()
         WindowDetails.setCloseGeneration(sessionGeneration)
         beepsLogged = []
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical],
@@ -1415,7 +1415,7 @@ final class SwitcherController: SessionHost {
         // The app may come forward to ask about saving, and if it was in front macOS brings another
         // forward as it quits; neither may end the session.
         allowance.quit(pid, frontmost: dependencies.frontmostPID(), at: .now)
-        MenuQuit.quit(pid: pid, generation: generation) { [weak self] outcome in
+        QuitRequest.quit(pid: pid, generation: generation) { [weak self] outcome in
             MainActor.assumeIsolated {
                 guard let self, generation == self.sessionGeneration else { return }
                 if let reason = self.actions.quitFinished(pid, Self.outcome(outcome)) {
@@ -1425,7 +1425,7 @@ final class SwitcherController: SessionHost {
         }
     }
 
-    private static func outcome(_ outcome: MenuQuit.Outcome) -> SessionActions.Outcome {
+    private static func outcome(_ outcome: QuitRequest.Outcome) -> SessionActions.Outcome {
         switch outcome {
         case .sent: .pressed
         case .failed: .failed

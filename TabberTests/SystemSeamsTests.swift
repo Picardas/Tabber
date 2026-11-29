@@ -11,7 +11,7 @@ import Testing
 @testable import Tabber
 
 /// Unit tests for System adapters (`WindowSpaces`, `WindowTags`, `AXWindowID`, `AXRemoteElement`,
-/// `ScrollTap`, `HotKeys`, `MenuQuit`, `WindowDetails.close`, `AppActivator`).
+/// `ScrollTap`, `HotKeys`, `QuitRequest`, `WindowDetails.close`, `AppActivator`).
 /// Host-safety invariants: never registers live global hot keys, never calls live HK 27 CGS setters,
 /// never mutates `UserDefaults.standard`, never prompts for TCC, and tears down all test objects in `defer`.
 @Suite struct SystemSeamsTests {
@@ -157,28 +157,28 @@ import Testing
         #expect(tripCount.withLock { $0 } <= 1)
     }
 
-    // MARK: - MenuQuit, WindowDetails.close, and AppActivator safety guards
+    // MARK: - QuitRequest, WindowDetails.close, and AppActivator safety guards
 
-    @Test func menuQuitRejectsOwnPIDAndStaleGeneration() async {
-        let gen1 = MenuQuit.newGeneration()
+    @Test func quitRequestRejectsOwnPIDAndStaleGeneration() async {
+        let gen1 = QuitRequest.newGeneration()
         let ownOutcome = await withCheckedContinuation { continuation in
-            MenuQuit.quit(pid: getpid(), generation: gen1) { outcome in
+            QuitRequest.quit(pid: getpid(), generation: gen1) { outcome in
                 continuation.resume(returning: outcome)
             }
         }
         #expect(ownOutcome == .failed)
 
-        let gen2 = MenuQuit.newGeneration()
+        let gen2 = QuitRequest.newGeneration()
         #expect(gen2 != gen1)
         let staleOutcome = await withCheckedContinuation { continuation in
-            MenuQuit.quit(pid: 1, generation: gen1) { outcome in
+            QuitRequest.quit(pid: 1, generation: gen1) { outcome in
                 continuation.resume(returning: outcome)
             }
         }
         #expect(staleOutcome == .stale)
 
         let nonexistentOutcome = await withCheckedContinuation { continuation in
-            MenuQuit.quit(pid: 999_999, generation: gen2) { outcome in
+            QuitRequest.quit(pid: 999_999, generation: gen2) { outcome in
                 continuation.resume(returning: outcome)
             }
         }
@@ -186,11 +186,11 @@ import Testing
     }
 
     @Test func windowDetailsCloseRejectsStaleGenerationAndMissingPID() async {
-        let gen1 = MenuQuit.newGeneration()
+        let gen1 = QuitRequest.newGeneration()
         WindowDetails.setCloseGeneration(gen1)
-        let gen2 = MenuQuit.newGeneration()
+        let gen2 = QuitRequest.newGeneration()
         WindowDetails.setCloseGeneration(gen2)
-        defer { WindowDetails.setCloseGeneration(MenuQuit.newGeneration()) }
+        defer { WindowDetails.setCloseGeneration(QuitRequest.newGeneration()) }
 
         let dummyWindow = WindowInfo(ownerPID: 999_999, bounds: CGRect(x: 0, y: 0, width: 200, height: 200),
                                      isOnscreen: true, number: 1)

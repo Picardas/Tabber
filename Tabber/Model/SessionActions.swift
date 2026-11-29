@@ -2,7 +2,7 @@ import CoreGraphics
 
 /// Q and W in a session, as decisions the controller carries out (`SwitcherController.quit` and `close`):
 /// which press to send, which to refuse with a beep and why, and when a closed window's item may leave.
-/// Plain values, so the rules are unit-tested; the presses themselves (`MenuQuit`, `WindowDetails.close`)
+/// Plain values, so the rules are unit-tested; the presses themselves (`QuitRequest`, `WindowDetails.close`)
 /// run off the main thread with their own timeouts and come back later, so an app that never answers (a
 /// stopped or hung one) holds nothing up: its press stays in flight, a second Q or W on it sends nothing
 /// more, and the session goes on.
@@ -34,7 +34,7 @@ nonisolated struct SessionActions: Sendable, Equatable {
         case gone
     }
 
-    /// How a request or press came back, as `MenuQuit` and `WindowDetails.close` report it.
+    /// How a request or press came back, as `QuitRequest` and `WindowDetails.close` report it.
     enum Outcome: Sendable, Equatable {
         /// Q: the quit request was sent; W: the close button was pressed.
         case pressed
@@ -74,7 +74,7 @@ nonisolated struct SessionActions: Sendable, Equatable {
         return !unquittableBundleIDs.contains(bundleID.lowercased())
     }
 
-    /// Apps whose Quit press is under way.
+    /// Apps whose quit request is under way.
     private(set) var quitsInFlight: Set<pid_t> = []
     /// Windows whose close press is under way.
     private(set) var closesInFlight: Set<CGWindowID> = []

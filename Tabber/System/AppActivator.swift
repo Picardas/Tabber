@@ -4,7 +4,7 @@ import Dispatch
 import Foundation
 import os
 
-/// Brings apps forward and hides them (Q goes through `MenuQuit`). Never acts on Tabber itself.
+/// Brings apps forward and hides them (Q goes through `QuitRequest`). Never acts on Tabber itself.
 final class AppActivator {
     nonisolated private static let log = Logger(category: "AppActivator")
     /// Tabber's own pid: never activated or hidden.

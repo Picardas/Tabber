@@ -138,7 +138,7 @@ import Testing
         #expect(rig.rig.runner.state.items == items)
     }
 
-    /// An app that has just quit, before its item leaves, gets no beep: nothing to send, as when MenuQuit
+    /// An app that has just quit, before its item leaves, gets no beep: nothing to send, as when QuitRequest
     /// finds it gone.
     @Test func qOnAnAppThatHasJustQuitIsSilent() {
         var actions = SessionActions()
